@@ -40,10 +40,10 @@ struct
 	FSeek(NotesOffset);
 	struct RailNote
 	{
-		float Distance;
+		float Position;
 		ushort ExtensionsStartIndex;
-		ubyte ConditionType;
-		ubyte Type;
+		ubyte TypeId;
+		ubyte Flags;
 	} Notes[NoteCount] <bgcolor = 0x00AAFF, optimize=true>;
 	
 	// FSeek(ExtensionsOffset);

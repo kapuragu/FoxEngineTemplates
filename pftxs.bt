@@ -1,0 +1,128 @@
+#define COLOR_MS_BLU 0xFBB700
+#define COLOR_MS_RED 0x3F00D0
+#define COLOR_MS_PRP 0xFB00B7
+#define COLOR_MS_ONG 0x00B7FB
+
+#include "common/common.bt"
+
+LittleEndian();
+
+struct PftxsHeader
+{
+    char Signature[4]; Assert(Signature == "PFTX");
+    float Version;
+    if (Version < 2.0)
+    {
+        uint Unknown0; Assert(Unknown0 == 0);
+        uint FileCount;
+        uint FilesOffset;
+    }
+    else
+    {
+        uint ListOffset;
+        uint ListCount;
+    }
+} Header <bgcolor = COLOR_MS_BLU>;
+
+if (Header.Version < 2.0)
+{
+    struct PftxsFileHeader
+    {
+        uint PathOffset;
+        uint DataSize;
+        
+        local int64 headerRewindPos = FTell();
+
+        FSeek(PathOffset);
+        string Path;
+
+        FSeek(headerRewindPos);
+    } FileHeaders[Header.FileCount] <read = (Path), optimize = false, bgcolor = COLOR_MS_RED>;
+
+    FSeek(Header.FilesOffset);
+    local uint i;
+    for (i = 0; i < Header.FileCount; i++)
+    {
+        struct PftxsFile
+        {
+            local uint selfIndex = i;
+
+            ubyte FtexData[FileHeaders[i].DataSize];
+
+            uint Unknown0; Assert(Unknown0 == 0);
+            uint SubCount;
+
+            struct PftxsSubFile
+            {
+                uint DataOffset;
+                uint DataSize;
+
+                local int64 subRewindPos = FTell();
+
+                FSeek(DataOffset);
+                ubyte Data[DataSize];
+
+                FSeek(subRewindPos);
+            } Files[SubCount] <optimize = false, bgcolor = COLOR_MS_ONG>;
+
+            FSeek(Files[SubCount - 1].DataOffset + ((Files[SubCount - 1].DataSize + 15) & ~15));
+        } Files <read = (FileHeaders[selfIndex].Path), bgcolor = COLOR_MS_PRP>;
+    }
+}
+else
+{
+    FSeek(Header.ListOffset);
+
+    struct PftxsList
+    {
+        char ListType[4];
+        uint Size;
+        uint EntryCount;
+        uint Padding <hidden = true>; Assert(Padding == 0);
+
+        local int64 listRewindPos = startof(this) + Size;
+
+        switch (ListType)
+        {
+            case "TEXL":
+                struct PftxsTexList
+                {
+                    char Signature[4];
+                    Assert(Signature == "FTEX");
+
+                    uint DataSize;
+                    PathCode64 Path;
+
+                    uint FileCount;
+                    uint Padding0 <hidden = true>; Assert(Padding0 == 0);
+                    uint Padding1 <hidden = true>; Assert(Padding1 == 0);
+                    uint Padding2 <hidden = true>; Assert(Padding2 == 0);
+
+                    struct TexListFile
+                    {
+                        PathCode64 Path;
+                        uint DataOffset;
+                        uint DataSize;
+
+                        local int64 fileRewindPos = FTell();
+
+                        FSeek(startof(parentof(this)) + DataOffset);
+                        ubyte Data[DataSize];
+
+                        FSeek(fileRewindPos);
+                    } Files[FileCount] <read = (Path.hash), optimize = false, bgcolor = COLOR_MS_ONG>;
+
+                    FSeek(startof(this) + DataSize);
+                } List[EntryCount] <read = (Path.hash), optimize = false, bgcolor = COLOR_MS_PRP>;
+                break;
+            case "MDLL":
+                Assert(false, "No MDLL support");
+                break;
+            default:
+                Assert(false, "Unknown PFTXS list type");
+                break;
+        }
+
+        FSeek(listRewindPos);
+    } Lists[Header.ListCount] <read = (ListType), optimize = false, bgcolor = COLOR_MS_RED>;
+}

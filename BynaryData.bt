@@ -3,29 +3,29 @@
 
 typedef struct
 {
-	uint Time <read=ReadUInt24HTime(this)>;
+	uint Time <read = ReadUInt24HTime(this)>;
 
 	VectorB4 Color;
 
 	float Scale;
-} LightKeyframe <read = Str("%s, %s, %g",ReadUInt24HTime(Time),Str("(%g, %g, %g, %g)", (float)Color.x / 0xFF, (float)Color.y / 0xFF, (float)Color.z / 0xFF, (float)Color.w / 0xFF),Scale), bgcolor = cLtGreen, open = false>;
+} LightKeyframe <read = Str("%s, %s, %g", ReadUInt24HTime(Time), Str("(%g, %g, %g, %g)", (float)Color.x / 0xFF, (float)Color.y / 0xFF, (float)Color.z / 0xFF, (float)Color.w / 0xFF), Scale), bgcolor = cLtGreen, open = false>;
 
 typedef struct
 {
 	enum <uint> WEATHER_TYPE
     {
-	    Clear=0,
-	    Cloudy=1,
-	    Rainy=2,
-	    Foggy=3,
-	    SandStom=4,//[sic]
+	    Clear = 0,
+	    Cloudy = 1,
+	    Rainy = 2,
+	    SandStom = 3,//[sic]
+	    Foggy = 4,
     } WeatherType;
 
 	uint KeyframeCount <hidden = true>;
 
 	uint DataOffset <hidden = true>;
-	
-	FSeek(DataOffset);
+
+	FSeek(startof(Header) + DataOffset);
 	local uint i;
 	for(i = 0; i < KeyframeCount; i++)
 		LightKeyframe Keyframes;
@@ -46,3 +46,5 @@ for(i = 0; i < Header.WeatherCount; i++)
 	FSeek(startof(Header) + sizeof(Header) + 12 * i);
 	LightTrackHeader Tracks;
 }
+
+// Remaining data (if any) is stale from broken bynaryData clear at the top of TppPointLight::SetAnimDataProperty.

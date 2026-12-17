@@ -35,4 +35,4 @@ struct PackFileEntry
     MD5 DataHash;
 } Files[Header.FileCount] <read = ReadString(Path.Offset, Path.Length)>;
 
-PackFileString References[Header.ReferenceCount];
+PackFileString Prerequisites[Header.ReferenceCount];
