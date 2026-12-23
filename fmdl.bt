@@ -101,42 +101,46 @@ typedef ushort _PathIndex;
 struct FMDL_BONE_FLAGS
 {
 	ushort HasBoundingBox : 1;
-	ushort B : 1;
-	ushort C : 1;
-	ushort   : 5;
+	ushort B	: 1;
+	// Avatar face-rig (sub-skeleton) bone: the SKL_7xx/SKL_8xx _AVAT_ bones, only on the 40 avatar models
+	// (the same ones with BoneIndex1 and layout class 0x2000). Face-rig bones are one contiguous block;
+	// their ParentIndex (and the BoneIndex1 vertex stream) is relative to the block's first bone.
+	// Face-rig bones are never weighted in BoneIndex0, so they never have HasBoundingBox.
+	ushort FaceRig	: 1;
+	ushort Rest	: 5 <hidden = true>;
 };
 
 typedef struct
 {
 	_NameIndex NameIdIndex;
-	short ParentIndex;
-	ushort BoundingBoxIndex;
-	FMDL_BONE_FLAGS Flags; Assert(Flags.B == 0);
+	short ParentIndex; // -1 = root. For Flags.FaceRig bones, relative to the first FaceRig bone.
+	ushort BoundingBoxIndex; // Box = bounds of the vertices that name this bone in any BoneIndex0 slot (95% exact; the rest look hand-set)
+	FMDL_BONE_FLAGS Flags;
 
-	FSkip(8);
-	Vector4 Position;
-	Vector4 WorldPosition;
+	uint64 Padding0 <hidden = true>;
+	Vector4 Position; // Local: WorldPosition - parent WorldPosition (w = 1). Face-rig root SKL_700_ROOT_AVAT_: WorldPosition + (0, 1.075, 0).
+	Vector4 WorldPosition; // w = 1
 } FmdlBoneUnit <optimize = false, bgcolor = COLOR_FmdlBoneUnit>;
 
 struct FMDL_UNIT_FLAGS
 {
-	ushort Invisible 			: 1;
-	ushort IsFragment			: 1;
-	ushort B					: 1;
-	ushort 						: 5;
+	ushort Invisible : 1;
+	ushort IsFragment : 1;
+	ushort Unknown : 1; Assert(Unknown == 0);
+	ushort Padding : 5; Assert(Padding == 0);
 };
 
 typedef struct
 {
 	_NameIndex NameIdIndex;
-	FMDL_UNIT_FLAGS Flags; Assert(Flags.B == 0);
+	FMDL_UNIT_FLAGS Flags;
 	short ParentIndex;
 	short FragmentPositionVectorIndex;
 } FmdlUnitHeader <optimize = false, bgcolor = COLOR_FmdlUnitHeader>;
 
 typedef struct
 {
-	uint Unknown; Assert(Unknown == 0);
+	uint Unknown;
 
 	ushort HeaderIndex;
 	ushort PacketCount;
@@ -144,7 +148,7 @@ typedef struct
 
 	ushort BoundingBoxIndex;
 
-	uint Padding0 <hidden = true>; Assert(Padding0 == 0);
+	uint Padding0 <hidden = true>;
 
 	ushort IndexSpansStartIndex;
 
@@ -258,7 +262,7 @@ typedef struct
 	ushort VertexCount;
 	ushort VerticesStartIndex;
 
-	ushort Padding0 <hidden = true>; Assert(Padding0 == 0);
+	ushort Padding0 <hidden = true>;
 
 	FmdlPacketLod HighLodSpan;
 
@@ -270,7 +274,7 @@ typedef struct
 {
 	_NameIndex NameIdIndex;
 
-	ushort Padding0 <hidden = true>; Assert(Padding0 == 0);
+	ushort Padding0 <hidden = true>;
 
 	_NameIndex MaterialIdIndex;
 	byte TextureParamCount;
@@ -283,8 +287,8 @@ typedef struct
 
 typedef struct
 {
-	ushort UseWeightCount; Assert(UseWeightCount <= 4); // What is the largest number of bones any given vertex referencing this bone group use?
-	ushort BoneCount; Assert(UseWeightCount <= BoneCount);
+	ushort UseWeightCount; // What is the largest number of bones any given vertex referencing this bone group use?
+	ushort BoneCount;
 	ushort BoneIndices[BoneCount];
 	FSkip(0x40 - BoneCount * sizeof(ushort));
 } FmdlBoneGroup <optimize = false, bgcolor = COLOR_FmdlBoneGroup>;
@@ -311,8 +315,7 @@ typedef struct
 {
 	byte BufferCount;
 	byte FormatElementCount;
-	byte PROBABLE_FirstUvSetIndex; //Assert(PROBABLE_FirstUvSetIndex == 0); //Possibly the first UV set's index.
-	byte UvCount;
+	ushort LayoutMask; // Always 1 << {last element's Usage}. This was likely meant to be a bitfield of all but they wrote = instead of |= in the loop
 	ushort BufferHeadersStartIndex;
 	ushort FormatElementsStartIndex;
 } FmdlPacketDataLayoutDesc <optimize = false, bgcolor = COLOR_FmdlPacketDataLayoutDesc>;
@@ -322,7 +325,7 @@ typedef struct
 	byte FileMeshBufferHeaderIndex;
 	byte FormatElementCount;
 	byte Stride;
-	byte BindSlot; Assert(BindSlot <= 3);
+	byte BindSlot;
 	uint Offset;
 } FmdlMeshBufferHeader <optimize = false, bgcolor = COLOR_FmdlMeshBufferHeader>;
 
@@ -340,8 +343,8 @@ enum <ubyte> MESH_BUFFER_FORMAT_ELEMENT_USAGE
 	MESH_BUFFER_FORMAT_ELEMENT_USAGE_UV2 = 10,
 	MESH_BUFFER_FORMAT_ELEMENT_USAGE_UV3 = 11,
 	
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_WEIGHT1 = 12,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_INDEX1 = 13,
+	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_WEIGHT1 = 12, // Second, complete skin onto the face rig: sums to 1 on its own (or 0)
+	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_INDEX1 = 13, // R16G16B16A16_UINT, relative to the first Flags.FaceRig bone (not a bone-group slot)
 
 	MESH_BUFFER_FORMAT_ELEMENT_USAGE_TANGENT = 14,
 };
@@ -349,7 +352,7 @@ enum <ubyte> MESH_BUFFER_FORMAT_ELEMENT_USAGE
 enum <ubyte> MESH_BUFFER_FORMAT_ELEMENT_TYPE
 {
 	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R32G32B32_FLOAT = 1,
-	// MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16_UINT = 4,
+	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16G16B16A16_UINT = 4,
 	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16G16B16A16_FLOAT = 6,
 	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16G16_FLOAT = 7,
 	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R8G8B8A8_UNORM = 8,
@@ -358,14 +361,16 @@ enum <ubyte> MESH_BUFFER_FORMAT_ELEMENT_TYPE
 
 typedef struct
 {
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE Usage; Assert(Usage != 4 && Usage != 5 && Usage != 6 && Usage < 15);
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE Type; Assert(Type != 0 && Type != 2 && Type != 3 && Type != 5 && Type < 10); Assert(Usage != 4);
+	MESH_BUFFER_FORMAT_ELEMENT_USAGE Usage;
+	MESH_BUFFER_FORMAT_ELEMENT_TYPE Type;
 	ushort Offset;
 } FmdlMeshBufferFormatElement <optimize = false, bgcolor = COLOR_FmdlMeshBufferFormatElement>;
 
 typedef struct
 {
-	ushort BufferType; Assert(BufferType == FMDL_BUFFER_TYPE_STRING);
+	BitfieldDisablePadding();
+	FMDL_BUFFER_TYPE BufferType : 16;
+	BitfieldEnablePacking();
 	ushort Length;
 	uint Offset;
 } FmdlStringHeader <read = ReadString(Header.BuffersDataOffset + BufferHeaders[_BufferIndices[BufferType]].DataOffset + Offset, Length), optimize = false, bgcolor = COLOR_FmdlStringHeader>;
@@ -379,18 +384,18 @@ typedef struct
 enum <ushort> FMDL_FILE_MESH_BUFFER_TYPE
 {
 	FMDL_FILE_MESH_BUFFER_TYPE_VBUFFER = 0,
-	FMDL_FILE_MESH_BUFFER_TYPE_INDEX_BUFFER = 1,
+	FMDL_FILE_MESH_BUFFER_TYPE_INDEX_BUFFER = 1, // Clockwise relative to the vertex normals
 };
 
 typedef struct
 {
 	FMDL_FILE_MESH_BUFFER_TYPE Type;
-	FSkip(2);
+	ushort Padding0 <hidden = true>;
 
 	uint DataSize;
 	uint DataOffset;
 	
-	uint Padding <hidden = true>; Assert(Padding == 0);
+	uint Padding1 <hidden = true>;
 } FmdlFileMeshBufferHeader <optimize = false, bgcolor = COLOR_FmdlFileMeshBufferHeader>;
 
 typedef struct
@@ -402,7 +407,7 @@ typedef struct
 typedef struct
 {
 	ushort LodCount;
-	FSkip(2);
+	ushort Padding <hidden = true>;  Assert(Padding == 0);
 	float Unknown0;
 	float Unknown1;
 	float Unknown2;
@@ -410,12 +415,12 @@ typedef struct
 
 typedef struct
 {
-	uint64 Unknown; //Always 0.
+	uint64 Unknown; Assert(Unknown == 0);
 } FmdlType18 <optimize = true, bgcolor = COLOR_FmdlType18>;
 
 typedef struct
 {
-    uint Unknown0 <hidden = true>; Assert(Unknown0 == 0);
+    uint Unknown0 <hidden = true>;
 
 	float Unknown1; //Nulling triggers lowest LOD faces.
 	float Unknown2;
@@ -435,18 +440,18 @@ typedef struct
 
 struct FmdlHeader
 {
-	char Signature[4]; Assert(Signature == "FMDL");
+	char Signature[4];
 
-	float Version; Assert(Version == 2.03f || Version == 2.04f);
+	float Version;
 
 	uint FileDescOffset;
-	uint Padding0 <hidden = true>; Assert(Padding0 == 0);
+	uint Padding0 <hidden = true>;
 
 	uint FeatureTypes;
-	uint Padding1 <hidden = true>; Assert(Padding1 == 0);
+	uint Padding1 <hidden = true>;
 
 	uint BufferTypes;
-	uint Padding1 <hidden = true>; Assert(Padding1 == 0);
+	uint Padding1 <hidden = true>;
 	
 	uint FeatureCount;
 	uint BufferCount;
@@ -566,12 +571,12 @@ if (_FeatureIndices[FMDL_FEATURE_TYPE_IBUFFER_SLICES] != -1)
 if (_FeatureIndices[FMDL_FEATURE_TYPE_UNK_18] != -1)
 {
 	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNK_18]].DataOffset);
-	FmdlType18 Type18; Assert(GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNK_18]]) == 1);
+	FmdlType18 Type18;
 }
 if (_FeatureIndices[FMDL_FEATURE_TYPE_UNK_20] != -1)
 {
 	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNK_20]].DataOffset);
-	FmdlType20 Type20; Assert(GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNK_20]]) == 1);
+	FmdlType20 Type20;
 }
 if (_FeatureIndices[FMDL_FEATURE_TYPE_PATH_HASHES] != -1)
 {

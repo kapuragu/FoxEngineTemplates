@@ -1,0 +1,150 @@
+#ifndef DEMO_COMMON_BT
+#define DEMO_COMMON_BT
+
+#include "common/common.bt"
+#include "common/demo_common_ids.bt"
+
+// p51_070300_000_final.fsm has 10 broken commands
+typedef struct
+{
+	local int64 intParamsPos = startof(parentof(this).IntParams);
+	local int64 intParamsEnd = intParamsPos + parentof(this).IntParamCount * 4;
+	local int64 floatParamsPos = intParamsEnd;
+	local int64 stringParamsPos = floatParamsPos + parentof(this).FloatParamCount * 4;
+
+	// Fields stored backwards from the end of IntParams
+	FSeek(intParamsEnd - 4);
+	ubyte Version; Assert(Version == 6);
+	ubyte Unknown; Assert(Unknown == 0);
+	
+	struct COMMAND_PARAM_FLAGS
+	{
+		ushort DISABLE : 1;
+		ushort SKIP : 1;
+		ushort UNKNOWN : 1 <hidden = true>; Assert(UNKNOWN == 0);
+		ushort USE_CURRENT_VALUE : 1; // Continue with currently live value (ignores values stored below)
+		ushort USE_DEFAULT_VALUE : 1; // Use code-defined default value (ingores values stored below)
+	} Flags;
+
+	FSeek(intParamsEnd - 8);
+	ushort ParamGroupsIndex <hidden = true>;
+	ushort ParamGroupCount <hidden = true>;
+
+	if (Flags.SKIP)
+	{
+		FSeek(intParamsEnd - 16);
+		struct SkipFrames
+		{
+			int EndFrame;   // Can be -1
+			int StartFrame; // Game only reads start frame.
+		} SkipTimeSection <read = Str("(%d, %d)", StartFrame, EndFrame), bgcolor = 0x8694EB>;
+	}
+
+	local uint groupIdx;
+	local uint paramIdx;
+	for (groupIdx = 0; groupIdx < ParamGroupCount; groupIdx++)
+	{
+		FSeek(intParamsEnd - (ParamGroupsIndex + groupIdx + 1) * 4);
+
+		struct ParamGroup
+		{
+			ushort ParamsStartIndex <hidden = true>;
+			ubyte ParamCount <hidden = true>;
+			ubyte IsInterpolate;
+
+			local int64 groupRewindPos = FTell();
+
+			for (paramIdx = 0; paramIdx < ParamCount; paramIdx++)
+			{
+				FSeek(intParamsEnd - (ParamsStartIndex + paramIdx * 2 + 2) * 4);
+
+				struct CommandParamEntry
+				{
+					ExecCommandParameterId Name;
+
+					ushort ValueDataStartIndex <hidden = true>;
+					PROPERTY_TYPE Type;
+
+					struct COMMAND_PARAM_TRANSFORM_FLAGS
+					{
+						ubyte SCALE : 1;
+						ubyte ROTATION : 1;
+						ubyte TRANSLATION : 1;
+						ubyte Padding : 5 <hidden = true>; Assert(Padding == 0);
+					} TransformFlags;
+
+					local int valueCount = IsInterpolate == 1 ? 2 : 1; // Start and end
+
+					local int64 paramRewindPos = FTell();
+
+					switch (Type)
+					{
+					case PROPERTY_TYPE_INT8:
+					case PROPERTY_TYPE_INT16:
+					case PROPERTY_TYPE_INT32:
+						FSeek(intParamsPos + ValueDataStartIndex * 4);
+						int Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					case PROPERTY_TYPE_UINT8:
+					case PROPERTY_TYPE_UINT16:
+					case PROPERTY_TYPE_UINT32:
+					case PROPERTY_TYPE_BOOL:
+						FSeek(intParamsPos + ValueDataStartIndex * 4);
+						uint Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					case PROPERTY_TYPE_FLOAT:
+						FSeek(floatParamsPos + ValueDataStartIndex * 4);
+						float Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					case PROPERTY_TYPE_VECTOR3:
+						FSeek(floatParamsPos + ValueDataStartIndex * 4);
+						Vector3 Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					case PROPERTY_TYPE_VECTOR4:
+					case PROPERTY_TYPE_COLOR:
+						FSeek(floatParamsPos + ValueDataStartIndex * 4);
+						Vector4 Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					case PROPERTY_TYPE_QUAT:
+						FSeek(floatParamsPos + ValueDataStartIndex * 4);
+						Quaternion Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					case PROPERTY_TYPE_STRING:
+					case PROPERTY_TYPE_PATH:
+					case PROPERTY_TYPE_FILE_PTR:
+					case PROPERTY_TYPE_ENTITY_LINK:
+						FSeek(stringParamsPos + ValueDataStartIndex * 8);
+						StrCode Value[valueCount] <bgcolor = 0x7DE39E>;
+						break;
+					default:
+						Assert(false, "Unknown PROPERTY_TYPE type detected!");
+						break;
+					}
+
+					FSeek(paramRewindPos);
+				} Entry <read = SubStr(EnumToString(Name), 10), bgcolor = 0x8ADEF3>;
+			}
+
+			FSeek(groupRewindPos);
+		} Group <bgcolor = 0x8694EB>;
+	}
+
+	// The last five StringParams
+	FSeek(stringParamsPos + (parentof(this).StringParamCount - 5) * 8);
+	StrCode ShotLabel <bgcolor = 0x00AAFF>; // "cameraName;startFrame;endFrame;offset", may be empty or outdated
+	StrCode LightId <bgcolor = 0x00AAFF>; // Generated light name, empty string for other events
+	StrCode EventLabel <bgcolor = 0x00AAFF>; // "DemoEvent_" + function name
+	ExecCommandId FunctionName <bgcolor = 0x00AAFF>;
+	StrCode TrackName <bgcolor = 0x00AAFF>;
+} CommandParamInfo <read = ReadCommandParamInfo(this)>;
+string ReadCommandParamInfo(CommandParamInfo& info)
+{
+	return SubStr(EnumToString(info.FunctionName), 8);
+}
+
+#define EVENT_UNIT_PAYLOAD CommandParamInfo
+#define EVENT_UNIT_READ_PAYLOAD ReadCommandParamInfo
+
+#include "common/anim_common.bt"
+
+#endif

@@ -10,7 +10,7 @@ struct DataSetFile2Header
 	uint Unknown0; Assert(Unknown0 == 2020565746);
 	uint Unknown1; Assert(Unknown1 == 53);
 
-    int EntityCount;
+    uint EntityCount;
     int StringTableOffset;
 
     int EntitiesOffset;
@@ -41,8 +41,8 @@ struct PropertyDef
 {
     StrCode Name;
     
-    byte DataType;
-    byte ContainerType;
+    PROPERTY_TYPE Type;
+    PROPERTY_CONTAINER_TYPE ContainerType;
 
     ushort ArraySize;
 
@@ -89,15 +89,14 @@ if (Header.StringTableOffset > 0)
 
     struct
     {
-        do
+        while (ReadUInt64() != 0 && ReadInt(FTell() + 8) > 0)
         {
             struct DataSetString
             {
                 StrCode Hash;
                 int Length;
-                if (Length > 0)
-                    char Data[Length] <bgcolor = COLOR_MS_RED>;
-            } String <read = (Length > 0 ? this.Data : "")>;
-        } while (String.Hash.hash != 0 && String.Length != 0);
+                char Data[Length] <bgcolor = COLOR_MS_RED>;
+            } String <read = (Data)>;
+        }
     } StringTable;
 }

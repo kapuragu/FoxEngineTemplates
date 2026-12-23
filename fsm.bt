@@ -1,5 +1,5 @@
 #include "common/common.bt"
-#include "common/anim_common.bt"
+#include "common/demo_common.bt"
 #include "common/sd_common.bt"
 
 #include "common/anim_FoxData.bt"
