@@ -15,7 +15,7 @@ typedef struct
 	// Fields stored backwards from the end of IntParams
 	FSeek(intParamsEnd - 4);
 	ubyte Version; Assert(Version == 6);
-	ubyte Unknown; Assert(Unknown == 0);
+	ubyte Unknown <hidden = true>; Assert(Unknown == 0);
 	
 	struct COMMAND_PARAM_FLAGS
 	{
@@ -33,11 +33,8 @@ typedef struct
 	if (Flags.SKIP)
 	{
 		FSeek(intParamsEnd - 16);
-		struct SkipFrames
-		{
-			int EndFrame;   // Can be -1
-			int StartFrame; // Game only reads start frame.
-		} SkipTimeSection <read = Str("(%d, %d)", StartFrame, EndFrame), bgcolor = 0x8694EB>;
+		int SkipEndFrame <bgcolor = 0x8694EB>;   // Can be -1
+		int SkipStartFrame <bgcolor = 0x8694EB>; // Game only reads start frame.
 	}
 
 	local uint groupIdx;
@@ -131,15 +128,15 @@ typedef struct
 
 	// The last five StringParams
 	FSeek(stringParamsPos + (parentof(this).StringParamCount - 5) * 8);
-	StrCode ShotLabel <bgcolor = 0x00AAFF>; // "cameraName;startFrame;endFrame;offset", may be empty or outdated
+	StrCode ShotLabel <bgcolor = 0x00AAFF>; // "cameraName;startFrame;endFrame;offset"... but values don't always line up right
 	StrCode LightId <bgcolor = 0x00AAFF>; // Generated light name, empty string for other events
-	StrCode EventLabel <bgcolor = 0x00AAFF>; // "DemoEvent_" + function name
-	ExecCommandId FunctionName <bgcolor = 0x00AAFF>;
+	StrCode EventLabel <bgcolor = 0x00AAFF>; // "DemoEvent_" + command name
+	ExecCommandId CommandId <bgcolor = 0x00AAFF>;
 	StrCode TrackName <bgcolor = 0x00AAFF>;
 } CommandParamInfo <read = ReadCommandParamInfo(this)>;
 string ReadCommandParamInfo(CommandParamInfo& info)
 {
-	return SubStr(EnumToString(info.FunctionName), 8);
+	return SubStr(EnumToString(info.CommandId), 8);
 }
 
 #define EVENT_UNIT_PAYLOAD CommandParamInfo
