@@ -57,8 +57,9 @@ struct SourceInfo
         isStreamOrEmbed=isStream;
     };
 	uint sourceID <fgcolor = 0x00FF00>;
-    if (BankVer>=118){
-        FSkip(6);
+    if (BankVer>=118) {
+        FSkip(5);
+        if ( (pluginID&0xFF) == 0x2 ) { FSkip(4); };
         return;
     }
 	uint uFileID <comment="If streamed, same as sourceID. If embedded, the soundBankId.">;
@@ -215,7 +216,7 @@ struct RTPCCurve
 {
     uint x_axis_game_param_name <comment="Fnv132 Hash">;  Printf("HASH-rtpc=%u\n",x_axis_game_param_name);
     //rlc this changes to a different 1-4 enum in effect/custom
-    enum <uint> Y_Axis_Effect_Type
+    local enum <uint> Y_Axis_Effect_Type
     {
     	Voice_Volume = 0,
     	Voice_Pitch = 2,
@@ -247,7 +248,20 @@ struct RTPCCurve
     	HDR_Active_Range = 0x23,
     	Make_Up_Gain = 0x24
     } y_axis_effecttype;
-	uint curveID;
+    
+    if (BankVer<118){
+        uint y_axis_effecttypee; y_axis_effecttype=y_axis_effecttypee;
+	    uint curveID;
+    } else {
+        ubyte uA; //0
+        ubyte uB; //1
+        enum <ubyte> Y_Axis_Effect_Type2
+        {
+            OutputVolume=0x2B,
+            OutputLowpass=0x2D,
+        } y_axis_effecttype2;
+        uint curveID;
+    };
     CurveDefinition rtpcCurveDefinition;
 };
 

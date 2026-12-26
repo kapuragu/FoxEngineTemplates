@@ -120,8 +120,8 @@ struct Object
 			    struct EventRandomizerMinMax
 			    {
 				    //SoundStrctureParameterType Parameter;
-				    uint min;
-				    uint max;
+				    int min;
+				    int max;
 			    } randomizerminmax[randomizerCount];
 			}
             
@@ -202,9 +202,6 @@ struct Object
 
 		// as of v2.5
 		case SequenceContainer:
-            if (BankVer>=118){
-                FSkip(1);
-            };
 			SoundStructure soundstructure;
             if (BankVer>=118){
                 break;
@@ -288,9 +285,6 @@ struct Object
 			break;
 
 		case ActorMixer: // HWL According to PS3 files. This is ugly.
-            if (BankVer>=118){
-                FSkip(1);
-            };
 			SoundStructure soundstructure;
             if (BankVer>=118){
                 break;
@@ -346,9 +340,6 @@ struct Object
 			break;
 
 		case BlendContainer:
-            if (BankVer>=118){
-                FSkip(1);
-            };
 			SoundStructure soundstructure;
             if (BankVer>=118){
                 break;
@@ -663,13 +654,14 @@ struct Object
             AttenCurveType AuxiliarySendVolumesUserDefined;
             AttenCurveType LowPassFilter;
             AttenCurveType Spread;
-            AttenCurveType OutputBusVolume;
             
             if (BankVer>=118)
             {
                 AttenCurveType NewCurveTypeA;
                 AttenCurveType NewCurveTypeB;
             };
+            
+            AttenCurveType OutputBusVolume;
             
             if (OutputBusVolume>0)
             {
@@ -714,7 +706,7 @@ struct Object
                 PluginAk=2,
                 PluginDsp=3,
                 PluginMotion=5,
-            }pluginId = (ushort)fxCodec; //3
+            }pluginId = (ubyte)fxCodec; //3
             local enum <ushort> EffectPluginId
             {
                 AkSilence=101,
@@ -827,13 +819,23 @@ struct Object
                     FSkip(effectSettingsLength);
                     break;
                 case AkPeakLimiter:
-                    float Threshold;
-                    float Ratio;
-                    float LookAheadTime;
-                    float Release;
-                    float OutputGain;
-                    byte ProcessLFE;
-                    byte ChannelLink;
+                    if (pluginId==PluginDsp){
+                        FSkip(effectSettingsLength);
+                        /*Boolean uB;
+                        uint unknownU32;
+                        float unknownF32;
+                        uint unknownA;
+                        uint unknownU32_2;
+                        float unknownF32_2;*/
+                    }else{
+                        float Threshold;
+                        float Ratio;
+                        float LookAheadTime;
+                        float Release;
+                        float OutputGain;
+                        byte ProcessLFE;
+                        byte ChannelLink;
+                    };
                     break;
                 case MotionGenerator:
                     float period;

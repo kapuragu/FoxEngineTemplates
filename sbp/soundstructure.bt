@@ -34,6 +34,9 @@ enum <uint> PlayType
 // ===================
 struct SoundStructure
 {
+    if (BankVer>=118){
+        FSkip(1);
+    };
 	Boolean overrideParentSettings;
 	
 	// HWL todo 21-10-12: find a better way to organize this effect
@@ -74,29 +77,55 @@ struct SoundStructure
 	Printf("Parent ID: %u\n", parentObjectId);
 	Printf("Output Bus ID: %u\n", outputBusId);
     
-    if (BankVer>=118){
-        return;
+    if (BankVer<118){
+	    Boolean overrideSettingsForPlaybackPriority;
+	    Boolean activateOffsetPriorityByDistanceSetting;
+    }
+    else
+    {
+        ubyte uA;
+	    local Boolean overrideSettingsForPlaybackPriority = (uA&1)!=0;
+	    local Boolean activateOffsetPriorityByDistanceSetting = (uA&2)!=0;;
     };
-    
-	Boolean overrideSettingsForPlaybackPriority;
-	Boolean activateOffsetPriorityByDistanceSetting;
 	ubyte additionalParametersCount;
 	
 	struct AdditionalParameters
 	{
-		if (additionalParametersCount > 0)
-		{
-			SoundStrctureParameterType additionalParameters[additionalParametersCount];
-		}
-		
-		local int index;
-		for (index = 0; index < additionalParametersCount; index++)
-		{
-			if (additionalParameters[index]==7)
-				uint32 parameterValueInt;
-			else
-				float parameterValueFloat;
-		}
+        
+        if (BankVer<118){
+		    if (additionalParametersCount > 0)
+		    {
+			    SoundStrctureParameterType additionalParameters[additionalParametersCount];
+		    }
+		    
+		    local int index;
+		    for (index = 0; index < additionalParametersCount; index++)
+		    {
+			    if (additionalParameters[index]==7)
+				    uint32 parameterValueInt;
+			    else
+				    float parameterValueFloat;
+		    }
+        } else {
+		    if (additionalParametersCount > 0)
+		    {
+			    enum <ubyte> AddParamType {
+                    AddParam_Volume = 0,
+                    AddParam_Pitch = 2,
+                    AddParam_Priority = 7,
+	                AddParam_OffsetPriorityByMaxDistance = 8,
+                    AddParam_Loop = 0x3a,
+                }addParamType[additionalParametersCount];
+		    }
+		    local int index;
+		    for (index = 0; index < additionalParametersCount; index++)
+		    {
+			    if (addParamType[index]==AddParam_Loop)
+				    uint32 parameterValueInt;
+			    else
+				    float parameterValueFloat;
+		    }
+        };
 	};
 	if (additionalParametersCount > 0) 
 		AdditionalParameters additionalparameters;
@@ -116,62 +145,53 @@ struct SoundStructure
 			} randomizerminmax[additionalRandomizerParametersCount];
 		} randomizer;
 	}
-	/*
-	if (includePositioningSection == is_true)
-	{
-		CoordinateDimension coordinateDimension;
-		if (coordinateDimension == Pos2D)
-			Boolean enablePanner;
-		else if (coordinateDimension == Pos3D)
-		{
-			PositionSourceType positionSourceType;
-			uint attenuationObjectId;
-			Boolean enableSpatialization;
-			if (positionSourceType == UserDefined)
-			{
-				PlayType playType;
-				Boolean isLoop;
-				uint transitionTime;
-				Boolean followListenerOrientation;
-			}
-			else if (positionSourceType == GameDefined)
-				Boolean updateAtEachFrame;
-		}
-		else // from WolvenKit code
-		{
-			uint u1;
-			uint u2;
-		}
-	}
-	*/
 	
-	//Boolean overrideParentSettingsForGameDefinedAuxillarySends;
-	//Boolean overridePositioningSettings;
-	
-	//byte howToLimitSoundInstances;
-	
-    ubyte bits;
+    ubyte bits; Printf(Str("BITS: %u,%u\n",bits,FTell()));
     local Boolean override_Positioning_parent = (bits&1)!=0;
-    local Boolean listener_relative_routing = (bits&2)!=0;
+    local Boolean listener_relative_routing = (bits&4)!=0;
     
 	struct Positioning
 	{
-        Boolean has_2d;
-        Boolean has_3d;
-		
-		if (has_2d==is_true)
-		{
-			Boolean enable_panner;
-		}
+        local Boolean Has_2d = false;
+        local Boolean Has_3d = false;
+        local Boolean Enable_panner = false;
         
-        if (has_3d==is_true)
+        if (BankVer<118){
+            Boolean has_2d; Has_2d = has_2d;
+            Boolean has_3d; Has_3d = has_3d;
+		    
+		    if (has_2d==is_true)
+		    {
+			    Boolean enable_panner; Enable_panner = enable_panner;
+		    }
+        } else {
+            Has_2d=(bits&2)!=0;//confirmed in hrs
+            Has_3d=(bits&8)!=0;
+            Enable_panner=(bits&16)!=0;
+        };
+        
+        if (Has_3d==is_true)
         {
-			enum <int> PositionSourceTypee
+			local enum <int> PositionSourceTypee
 			{
 				User_Defined = 0,
 				Game_Defined = 1
 			} positionsourcetype;
+            
+            if (BankVer<118){
+                int positionSourceTypee; positionsourcetype = positionSourceTypee;
+            } else {
+			    ubyte positionSourceTypee; positionsourcetype = positionSourceTypee;
+            };
+            
 			uint attenuationObjectId;
+            
+            if (BankVer>=118){
+                local Boolean enableSpatialization = (bits&128)!=0;
+                local Boolean updateAtEachFrame = (bits&64)!=0;//confirmed in env_common
+                return;
+            };
+            
 			Boolean enableSpatialization;
             
 			if ((positionsourcetype & 3) == 1)
@@ -230,51 +250,17 @@ struct SoundStructure
 		// boolean will be set to 1! but the important fact is: when this happens,
 		// the structure will be in the 3D form, even though the SoundPositioningType
 		// is set to 2D!
-		//Boolean uses_RTPC_if_2D <comment="This one ONLY matters if the sound positioning type is also 2D!">;
-		//Boolean overrideParentSettingsForUserDefinedAuxillarySends;
-		// this got swapped with isUserDefinedAuxillarySends
-		//do // 3D
-		{
-			// this is only true if we're using an RTPC that changes the positioning
-			// type!
-			//if (uses_RTPC_if_2D && soundpositioningtype != Three_Dimensional)
-			{
-				//Boolean enable_panner_when_set_to_2D;
-			}
-			
-		}
-		//FSkip(1); // appears to be always zero
-		
 	};
 	if (override_Positioning_parent == is_true) 
 		Positioning positioning;
-	
-	
-	//Boolean overrideParentSettingsForPlaybackLimitSection;
-	
-	//Boolean unknownParameterForPlaybackLimitSection;
-	
-	/*
-	if (unknownParameterForPlaybackLimitSection == is_true)
-	{
-		enum <byte> InstanceToDiscard
-		{
-			Oldest = 0,
-			Newest = 1,
-		} instance_to_discard;
-		
-		enum <byte> LimitReached
-		{
-			Kill_voice = 0,
-			Use_virtual_voice_settings = 1,
-		} when_limitreached;
-		
-		ushort limitSoundInstancesTo;
-	}
-	*/
+        
 	
 	struct General_Settings
 	{
+        if (BankVer>=118){
+            ubyte flags;
+            return;
+        };
 		Boolean overrideGameDefinedAuxillarySends;
 		
 		Boolean useGameDefinedAuxillarySends;
@@ -293,10 +279,23 @@ struct SoundStructure
 		}
 	} general_settings;
 	
+    if (BankVer>=118){
+        return;
+    };
+    
 	//ushort unknown2;
 	struct Advanced_Settings
 	{
-	    //Boolean overrideParentSettingsForVirtualVoiceSection;
+        if (BankVer>=118){
+            ubyte unB;
+            ubyte overrideParentSettingsForVirtualVoiceSection;
+            ubyte unD;
+            ubyte unE;
+			ubyte virtual_voice_behavior;
+            if (virtual_voice_behavior>0) { FSkip(1); }
+            return;
+        };
+
 	    Boolean overrideParentSettingsForVirtualVoiceSection;
 		
 		struct Playback_limit
