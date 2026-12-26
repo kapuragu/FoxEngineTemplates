@@ -7,8 +7,9 @@
 
 struct DataSetFile2Header
 {
-	uint Unknown0; Assert(Unknown0 == 2020565746);
-	uint Unknown1; Assert(Unknown1 == 53);
+	uint Unknown0; Assert(Unknown0 == 2020565746 || Unknown0 == 4066537336);
+	byte Unknown1; Assert(Unknown1 == 53 || Unknown1 == 54);//54 in BE PS3
+    FSkip(3);
 
     uint EntityCount;
     int StringTableOffset;
@@ -22,7 +23,7 @@ struct EntityDef
 {
     ushort HeaderSize;
     uint ClassId;
-    uint Signature <read = ("ent ")>; Assert(Signature == 0x00746E65);
+    uint Signature <read = ("ent ")>; Assert(Signature == 0x00746E65 || Signature == 1701737472);
     uint64 Address;
     uint64 Id;
     ushort Version;
@@ -47,7 +48,91 @@ struct PropertyDef
     ushort ArraySize;
 
     ushort PayloadOffset;
-    ushort NextPropertyOffset;
+    uint NextPropertyOffset;
+    
+    FSkip(0xE);
+    
+    switch (DataType)
+    {
+        case 0:
+            byte Value[ArraySize];
+			break;
+        case 1:
+            ubyte Value[ArraySize];
+			break;
+        case 2:
+            short Value[ArraySize];
+			break;
+        case 3:
+            ushort Value[ArraySize];
+			break;
+        case 4:
+            int Value[ArraySize];
+			break;
+        case 5:
+            uint Value[ArraySize];
+			break;
+        case 6:
+            int64 Value[ArraySize];
+			break;
+        case 7:
+            uint64 Value[ArraySize];
+			break;
+        case 8:
+            float Value[ArraySize];
+			break;
+        case 9:
+            double Value[ArraySize];
+			break;
+        case 10:
+            ubyte Value[ArraySize];
+			break;
+        case 11:
+            StrCode Value[ArraySize];
+			break;
+        case 12:
+            StrCode Value[ArraySize];
+			break;
+        case 13:
+            struct Pair { 
+                uint64 Key; 
+                uint64 Value;
+            } Value[ArraySize];
+			break;
+        case 14:
+            Vector3W Value[ArraySize];
+			break;
+        case 15:
+            Vector4 Value[ArraySize];
+			break;
+        case 16:
+            Quaternion Value[ArraySize];
+			break;
+        case 17:
+            Matrix4 Value[ArraySize];
+			break;
+        case 18:
+            Matrix4 Value[ArraySize];
+			break;
+        case 19:
+            Vector4 Value[ArraySize];
+			break;
+        case 20:
+            uint64 Value[ArraySize];
+			break;
+        case 21:
+            uint64 Value[ArraySize];
+			break;
+        case 22:
+            uint64 PackagePath[ArraySize];
+            uint64 ArchivePath[ArraySize];
+            uint64 NameInArchive[ArraySize];
+            uint64 EntityHandle[ArraySize];
+			break;
+        case 23:
+            WideVector3 Value[ArraySize];
+			break;
+    };
 };
 
 if (Header.EntityCount > 0 && Header.EntitiesOffset > 0)

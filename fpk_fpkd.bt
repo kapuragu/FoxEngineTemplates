@@ -24,7 +24,8 @@ struct PackFileHeader
 typedef struct
 {
     uint64 Offset;
-    uint64 Length;
+    uint Length;
+    FSkip(4);
 } PackFileString <read = ReadString(Offset, Length)>;
 
 struct PackFileEntry
