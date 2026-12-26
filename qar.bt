@@ -1,0 +1,25 @@
+LittleEndian();
+
+FSeek(FileSize()-0x4*5);
+struct Footer{
+    uint archiveEntryCount;
+    uint magic1; Assert(magic1==1902182400);
+    uint64 entryBlockOffset;
+    uint version;
+} footer;
+
+FSeek(0x10*footer.entryBlockOffset);
+
+struct Entry{
+    uint64 hash;
+    uint offset;
+    uint size;
+} entry[footer.archiveEntryCount];
+
+local uint i = 0;
+FSeek(entry[i].offset*0x10);
+struct Data{
+    FSeek(entry[i].offset*0x10);
+    char file[entry[i].size];
+    i++;
+} data[footer.archiveEntryCount];
