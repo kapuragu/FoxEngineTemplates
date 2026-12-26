@@ -1,25 +1,28 @@
-LittleEndian();
+LittleEndian();//Always LE even on PS3/X360
 
 FSeek(FileSize()-0x4*5);
 struct Footer{
-    uint archiveEntryCount;
-    uint magic1; Assert(magic1==1902182400);
-    uint64 entryBlockOffset;
-    uint version;
+    uint fileCount; //File count
+    uint magic1; Assert(magic1==0x71610000); //?
+    uint64 entryBlockOffset; //Start to entry metadata
+    enum <uint> Version{
+        QAR_1=0x14,//GZ (PC, X360, PS3), P.T. (PS4)
+        QAR_2=0x24,//TPP (PS3)
+    }version;
 } footer;
 
 FSeek(0x10*footer.entryBlockOffset);
 
 struct Entry{
-    uint64 hash;
-    uint offset;
+    uint64 hash;//PathCode Legacy in GZ, PathCode64Ext in P.T., TPP
+    uint offset;//Offset to data start, divided by 0x10
     uint size;
-} entry[footer.archiveEntryCount];
+} entry[footer.fileCount];
 
 local uint i = 0;
 FSeek(entry[i].offset*0x10);
 struct Data{
     FSeek(entry[i].offset*0x10);
-    char file[entry[i].size];
+    char file[entry[i].size];//Data is encrypted in a convoluted way
     i++;
-} data[footer.archiveEntryCount];
+} data[footer.fileCount];
