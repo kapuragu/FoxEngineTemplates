@@ -17,7 +17,7 @@ struct Entry{
     uint64 hash;//PathCode Legacy in GZ, PathCode64Ext in P.T., TPP
     uint offset;//Offset to data start, divided by 0x10
     uint size;
-} entry[footer.fileCount];
+} entry[footer.fileCount] <optimize=false>;
 
 local uint i = 0;
 FSeek(entry[i].offset*0x10);
@@ -25,4 +25,4 @@ struct Data{
     FSeek(entry[i].offset*0x10);
     char file[entry[i].size];//Data is encrypted in a convoluted way
     i++;
-} data[footer.fileCount];
+} data[footer.fileCount] <optimize=false>;
