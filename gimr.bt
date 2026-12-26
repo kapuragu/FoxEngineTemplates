@@ -1,0 +1,15 @@
+LittleEndian();
+
+#include "common/common.bt"
+
+uint sign <hidden=true>;
+ushort ver <hidden=true>;
+ushort count <hidden=true>;
+struct Locator{
+    uint a;
+    uint b;
+    uint c;
+    uint d;
+    uint e;
+    Vector3 translation;
+} locator[count];
