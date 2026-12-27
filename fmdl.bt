@@ -54,7 +54,7 @@ enum <ubyte> FMDL_FEATURE_TYPE
 	FMDL_FEATURE_TYPE_STRING_ID = 22,
 };
 
-enum <uint> FMDL_BUFFER_TYPE
+enum <ubyte> FMDL_BUFFER_TYPE
 {
 	FMDL_BUFFER_TYPE_VECTOR = 0,
 	FMDL_BUFFER_TYPE_POLY = 2,
@@ -76,6 +76,8 @@ uint GetFeatureEntryCount(FeatureHeader& header)
 typedef struct
 {
 	FMDL_BUFFER_TYPE Type;
+	ubyte Padding0 <hidden = true>; Assert(Padding0 == 0);
+	ushort Padding1 <hidden = true>; Assert(Padding1 == 0);
 	uint DataOffset;
 	uint DataSize;
 } BufferHeader <bgcolor = COLOR_BufferHeader>;
@@ -265,7 +267,7 @@ typedef struct
 typedef struct
 {
 	_NameIndex ParamIdIndex;
-	ushort ReferenceIndex; // Can be either a path index to a .ftex or an index into the vector buffer
+	ushort ReferenceIndex; // Indexes TextureRefs for texture parameters or the vector buffer for vector parameters
 } FmdlMaterialParameter <optimize = true, bgcolor = COLOR_FmdlMaterialParameter>;
 
 typedef struct
@@ -333,9 +335,7 @@ typedef struct
 
 typedef struct
 {
-	BitfieldDisablePadding();
-	FMDL_BUFFER_TYPE BufferType : 16;
-	BitfieldEnablePadding();
+	ushort BufferType <read = ((FMDL_BUFFER_TYPE)this)>;
 	ushort Length;
 	uint Offset;
 } FmdlStringHeader <read = ReadString(Header.BuffersDataOffset + BufferHeaders[_BufferIndices[BufferType]].DataOffset + Offset, Length), optimize = false, bgcolor = COLOR_FmdlStringHeader>;
@@ -346,7 +346,7 @@ typedef struct
 	Vector3W Min;
 } FmdlBoundingBox <bgcolor = COLOR_FmdlBoundingBox>;
 
-enum <ubyte> FMDL_FILE_MESH_BUFFER_TYPE
+enum <ushort> FMDL_FILE_MESH_BUFFER_TYPE
 {
 	FMDL_FILE_MESH_BUFFER_TYPE_VBUFFER = 0,
 	FMDL_FILE_MESH_BUFFER_TYPE_INDEX_BUFFER = 1,
@@ -355,13 +355,12 @@ enum <ubyte> FMDL_FILE_MESH_BUFFER_TYPE
 typedef struct
 {
 	FMDL_FILE_MESH_BUFFER_TYPE Type;
-	ubyte Padding0 <hidden = true>; Assert(Padding0 == 0);
-	ushort Padding1 <hidden = true>; Assert(Padding1 == 0);
+	ushort Padding0 <hidden = true>; Assert(Padding0 == 0);
 
 	uint DataSize;
 	uint DataOffset;
 
-	uint Padding2 <hidden = true>; Assert(Padding2 == 0);
+	uint Padding1 <hidden = true>; Assert(Padding1 == 0);
 } FmdlFileMeshBufferHeader <optimize = false, bgcolor = COLOR_FmdlFileMeshBufferHeader>;
 
 typedef struct
