@@ -8,65 +8,50 @@ LittleEndian();
 #define COLOR_FmdlBoneUnit 0xAED2E8
 #define COLOR_FmdlUnitHeader 0xB9E8DD
 #define COLOR_FmdlUnitDef 0xF7F205
-#define COLOR_FmdlPacketDef 0x763765
+#define COLOR_FmdlPacket 0x763765
 #define COLOR_FmdlMaterialInstance 0x3C8D86
 #define COLOR_FmdlBoneGroup 0x8A9872
 #define COLOR_FmdlTextureRefUnit 0xED688E
 #define COLOR_FmdlMaterialParameter 0x7C706F
-#define COLOR_FmdlMaterialPlatformAliasUnit 0x939FC8
-#define COLOR_FmdlPacketDataLayoutDesc 0x000080
-#define COLOR_FmdlMeshBufferHeader 0x008000
-#define COLOR_FmdlMeshBufferFormatElement 0x008080
+#define COLOR_FmdlShaderTechniqueTable 0x939FC8
+#define COLOR_FmdlInputLayoutDesc 0x000080
+#define COLOR_FmdlInputLayoutBindSlotDef 0x008000
+#define COLOR_FmdlInputLayoutElement 0x008080
 #define COLOR_FmdlStringHeader 0x800000
 #define COLOR_FmdlBoundingBox 0x800080
 #define COLOR_FmdlFileMeshBufferHeader 0x808000
-#define COLOR_FmdlPacketsLodDesc 0x808080
-#define COLOR_FmdlPacketLod 0x000040
-#define COLOR_FmdlType18 0x0000c0
-#define COLOR_FmdlType20 0x008040
+#define COLOR_FmdlLodInfo 0x808080
+#define COLOR_FmdlPacketLodDef 0x000040
+#define COLOR_FmdlUnknownIdPairRange 0x0000c0
+#define COLOR_FmdlUnknownIdPair 0x4000c0
+#define COLOR_FmdlDrawInfo 0x008040
 #define COLOR_PathCode64 0x0080c0
 #define COLOR_StrCode 0x800040
-#define COLOR_FmdlMaterialParameterVector 0x8000c0
-
-
-#define COLOR_Vertices 0x00c0c0
-#define COLOR_BoneWeights 0x808040
-#define COLOR_Normals 0x8080c0
-#define COLOR_Colors 0x004000
-#define COLOR_BoneIndices 0x004080
-#define COLOR_Uv1 0x804000
-#define COLOR_Uv2 0x804080
-#define COLOR_Uv3 0x80c000
-#define COLOR_Uv4 0x80c080
-#define COLOR_UnknownWeights 0x004040
-#define COLOR_UnknownIndices 0x0040c0
-#define COLOR_Tangents 0x00c040
-#define COLOR_Triangles 0x804040
 
 enum <ubyte> FMDL_FEATURE_TYPE
 {
-	FMDL_FEATURE_TYPE_BONE_DEFS = 0, // SkeletonInfos
-	FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_HEADERS = 1, // MeshInfos
-	FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_DEFS = 2,
-	FMDL_FEATURE_TYPE_MESH_DEFS = 3,
-	FMDL_FEATURE_TYPE_MATERIAL_INSTANCE_HEADERS = 4, // MaterialInfos
-	FMDL_FEATURE_TYPE_BONE_GROUPS = 5,
-	FMDL_FEATURE_TYPE_TEXTURE_REFS = 6,
-	FMDL_FEATURE_TYPE_MATERIAL_PARAMS = 7,
-	FMDL_FEATURE_TYPE_SHADER_PLATFORM_ALIASES = 8,
-	FMDL_FEATURE_TYPE_MESH_DATA_LAYOUT_DESCS = 9,
-	FMDL_FEATURE_TYPE_MESH_BUFFER_HEADERS = 10,
-	FMDL_FEATURE_TYPE_MESH_BUFFER_FORMAT_ELEMENTS = 11,
-	FMDL_FEATURE_TYPE_STRING_HEADER = 12,
-	FMDL_FEATURE_TYPE_BOUNDING_BOXES = 13,
-	FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADERS = 14, // TODO: BufferInfos
+	FMDL_FEATURE_TYPE_BONE_UNIT = 0,
+	FMDL_FEATURE_TYPE_UNIT = 1,
+	FMDL_FEATURE_TYPE_UNIT_DEF = 2,
+	FMDL_FEATURE_TYPE_PACKET = 3,
+	FMDL_FEATURE_TYPE_MATERIAL_INSTANCE = 4,
+	FMDL_FEATURE_TYPE_BONE_GROUP = 5,
+	FMDL_FEATURE_TYPE_TEXTURE_REF = 6,
+	FMDL_FEATURE_TYPE_MATERIAL_PARAMETER = 7,
+	FMDL_FEATURE_TYPE_SHADER_TECHNIQUE_TABLE = 8,
+	FMDL_FEATURE_TYPE_INPUT_LAYOUT_DESC = 9,
+	FMDL_FEATURE_TYPE_INPUT_LAYOUT_BIND_SLOT_DEF = 10,
+	FMDL_FEATURE_TYPE_INPUT_LAYOUT_ELEMENT = 11,
+	FMDL_FEATURE_TYPE_STRING = 12,
+	FMDL_FEATURE_TYPE_BOUNDING_BOX = 13,
+	FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADER = 14,
 	FMDL_FEATURE_TYPE_LOD_INFO = 16,
-	FMDL_FEATURE_TYPE_IBUFFER_SLICES = 17,
-	FMDL_FEATURE_TYPE_UNK_18 = 18,
-	FMDL_FEATURE_TYPE_UNK_19 = 19,
-	FMDL_FEATURE_TYPE_UNK_20 = 20,
-	FMDL_FEATURE_TYPE_PATH_HASHES = 21,
-	FMDL_FEATURE_TYPE_NAME_HASHES = 22,
+	FMDL_FEATURE_TYPE_PACKET_LOD_DEF = 17,
+	FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR_RANGE = 18,
+	FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR = 19,
+	FMDL_FEATURE_TYPE_DRAW_INFO = 20,
+	FMDL_FEATURE_TYPE_PATH = 21,
+	FMDL_FEATURE_TYPE_STRING_ID = 22,
 };
 
 enum <uint> FMDL_BUFFER_TYPE
@@ -101,33 +86,30 @@ typedef ushort _PathIndex;
 struct FMDL_BONE_FLAGS
 {
 	ushort HasBoundingBox : 1;
-	ushort B	: 1;
-	// Avatar face-rig (sub-skeleton) bone: the SKL_7xx/SKL_8xx _AVAT_ bones, only on the 40 avatar models
-	// (the same ones with BoneIndex1 and layout class 0x2000). Face-rig bones are one contiguous block;
-	// their ParentIndex (and the BoneIndex1 vertex stream) is relative to the block's first bone.
-	// Face-rig bones are never weighted in BoneIndex0, so they never have HasBoundingBox.
-	ushort FaceRig	: 1;
-	ushort Rest	: 5 <hidden = true>;
+	ushort Unknown : 1 <hidden = true>; Assert(Unknown == 0);
+	// Only on the avatar SKL_7xx/SKL_8xx _AVAT_ bones. Bones with this flag are one contiguous block
+	ushort IsSubSkeleton : 1;
+	ushort Padding : 13 <hidden = true>; Assert(Padding == 0);
 };
 
 typedef struct
 {
 	_NameIndex NameIdIndex;
-	short ParentIndex; // -1 = root. For Flags.FaceRig bones, relative to the first FaceRig bone.
-	ushort BoundingBoxIndex; // Box = bounds of the vertices that name this bone in any BoneIndex0 slot (95% exact; the rest look hand-set)
+	short ParentIndex; // -1 = root. For SubSkeleton bones, ParentIndex and vbuffer BoneIndex1 are both relative to first bone listed with the flag.
+	ushort BoundingBoxIndex; // Box = bounds of all vertices weighted to this bone
 	FMDL_BONE_FLAGS Flags;
 
 	uint64 Padding0 <hidden = true>;
-	Vector4 Position; // Local: WorldPosition - parent WorldPosition (w = 1). Face-rig root SKL_700_ROOT_AVAT_: WorldPosition + (0, 1.075, 0).
-	Vector4 WorldPosition; // w = 1
+	Vector4 Position; // = WorldPosition.xyz - Parent.WorldPosition.xyz. For avatar rig root SKL_700_ROOT_AVAT_, WorldPosition + (0, 1.075, 0).
+	Vector4 WorldPosition;
 } FmdlBoneUnit <optimize = false, bgcolor = COLOR_FmdlBoneUnit>;
 
 struct FMDL_UNIT_FLAGS
 {
 	ushort Invisible : 1;
 	ushort IsFragment : 1;
-	ushort Unknown : 1; Assert(Unknown == 0);
-	ushort Padding : 5; Assert(Padding == 0);
+	ushort Unknown : 1 <hidden = true>; Assert(Unknown == 0);
+	ushort Padding : 13 <hidden = true>; Assert(Padding == 0);
 };
 
 typedef struct
@@ -140,7 +122,7 @@ typedef struct
 
 typedef struct
 {
-	uint Unknown;
+	uint Unknown <hidden = true>; Assert(Unknown == 0);
 
 	ushort HeaderIndex;
 	ushort PacketCount;
@@ -150,106 +132,85 @@ typedef struct
 
 	uint Padding0 <hidden = true>;
 
-	ushort IndexSpansStartIndex;
+	ushort LodDefsStartIndex;
 
 	ushort Padding1 <hidden = true>; Assert(Padding1 == 0);
 	uint Padding2 <hidden = true>; Assert(Padding2 == 0);
 	uint64 Padding3 <hidden = true>; Assert(Padding3 == 0);
 } FmdlUnitDef <optimize = false, bgcolor = COLOR_FmdlUnitDef>;
 
-/*
-enum <uint> TEMP_FINAL_BLENDSTATE
-{
-	TEMP_FINAL_BLENDSTATE_None,
-	TEMP_FINAL_BLENDSTATE_AlphaBlend,
-	TEMP_FINAL_BLENDSTATE_Add,
-	TEMP_FINAL_BLENDSTATE_Sub,
-	TEMP_FINAL_BLENDSTATE_Mul,
-	TEMP_FINAL_BLENDSTATE_Min,
-	TEMP_FINAL_BLENDSTATE_Max,
-	TEMP_FINAL_BLENDSTATE_PreMultiplied-AlphaBlend,
-	TEMP_FINAL_BLENDSTATE_PreMultiplied-Add,
-	TEMP_FINAL_BLENDSTATE_Unknown
-};
-*/
-
 enum <uint> FMDL_PACKET_BLEND_MODE
 {
 	FMDL_PACKET_BLEND_MODE_ALPHA_BLEND = 0,
 	FMDL_PACKET_BLEND_MODE_ADD = 1,
 
-	// Never drawn: their blend slot is -1 in every ModelPacketRenderControl ctor, so no pass has a render state for them.
-	// Names inferred from the engine blend state order (RenderStateContextManager::Regist@1402a54c0).
+	// Determined from broader gr::dg blend mode enum but not allowed ingame.
 	FMDL_PACKET_BLEND_MODE_SUBTRACT = 2,
 	FMDL_PACKET_BLEND_MODE_MULTIPLY = 3
 };
 
-// Copied into dg::ModelPacket::Flags (+0x20). Every pass filters on them in ModelPacketRenderControlBase::GetRenderState@14023d090.
+// Copied into fox::gr::dg::ModelPacket.Flags. Every pass filters on them in ModelPacketRenderControlBase::GetRenderState@14023d090.
 struct FMDL_PACKET_FLAGS
 {
-	// POLY
-	// ModelDecal::Create@14024e622, & 0x6d0 (Blend, NoDepthWrite, AlphaTest, ShadowOnly, Forward)
+	// Only used if Blend is set.
+	// Refs: GetRenderState@14023d0f9, & 0xF
+	FMDL_PACKET_BLEND_MODE BlendMode : 4; Assert((BlendMode & ~(FMDL_PACKET_BLEND_MODE_ALPHA_BLEND | FMDL_PACKET_BLEND_MODE_ADD)) == 0);
 
-	// BYTE 0
-	// =========
-
-	// GetRenderState@14023d0f9, & 0xF. Only read with Blend.
-	FMDL_PACKET_BLEND_MODE BlendMode : 4;
-
-	// GetRenderState@14023d0f9, & 0x10, blend column = (Blend ? BlendMode + 1 : 0);
-	// DrawModelArrayMultiObject@14023966b
-	// A real blend state also selects the depth-biased rasterizer state (RenderStateResourceDx11@140299e10).
+	// Enables blending.
+	// Refs: GetRenderState@14023d0f9, & 0x10; DrawModelArrayMultiObject@14023966b
+	// Note: Any non-none blend mode is bundled with a depth-biasing profile (RenderStateResourceDx11@140299e10)
 	uint Blend : 1;
 
-	// GetRenderState@14023d0c7, >> 5. Cull none.
+	// Backface culling vs. no culling.
+	// Refs: GetRenderState@14023d0c7, >> 5
 	uint TwoSided : 1;
 
-	// GetRenderState@14023d0e5, >> 6. Also what puts a mesh in the decal GBuffer pass.
+	// Does not write to depth, sorts packet to decal pass
+	// Refs: GetRenderState@14023d0e5, >> 6
 	uint NoDepthWrite : 1;
 
-	// GetRenderState@14023d0d2, >> 7. Masked instead of opaque pass.
-	// Also set in code while a model fades (DrawModelArrayObject@140239ad0, DrawModelArrayMultiObject@1402393c0).
+	// Drawn in ALPHA_MASK masked pass with dithered transparency.
+	// Refs: GetRenderState@14023d0d2, >> 7
+	// Note: Also set at runtime for LOD fading, camera clipping, etc. (DrawModelArrayObject@140239ad0, DrawModelArrayMultiObject@1402393c0).
 	uint AlphaTest : 1;
 
-	// BYTE 1
-	// =========
-
-	// Rejected by every shadow pass. Can also be set in code by the fade.
+	// Rejected by every shadow pass.
 	uint NoShadow : 1;
 
-	// Rejected by every GBuffer pass but not by the shadow passes. Name inferred.
+	// Rejected by every GBuffer pass but the shadow passes.
 	uint ShadowOnly : 1;
 
-	// dg::Model::Initialize@14024a538, >> 10. Rejected by every GBuffer pass. Only drawn with Blend, in the forward alpha pass (ALPHA_MODEL).
+	// Rejected by every GBuffer pass. Only drawn when Blend is also set, at which point drawn in forward ALPHA_MODEL pass.
+	// Refs: dg::Model::Initialize@14024a538, >> 10
 	uint Forward : 1;
 
-	uint : 2;
+	uint Padding : 2 <hidden = true>; Assert(Padding == 0);
 
-	// dg::Model::Initialize@14024a53e, >> 13. A Forward mesh without it makes the model request the light search (ModelSetupLauncher::Do@14020791c).
+	// Forward meshes with it do not request light search.
+	// Refs: dg::Model::Initialize@14024a53e, >> 13; ModelSetupLauncher::Do@14020791c
 	uint Unlit : 1;
 
-	// GetRenderState@14023d0d2, >> 14. Overrides AlphaTest: no dither in the masked pass, alpha test off in the forward passes.
-	uint HardCutout : 1;
+	// Overrides AlphaTest - no dither in the masked pass, alpha test off in the forward passes. TODO
+	// Refs: GetRenderState@14023d0d2, >> 14
+	uint AlphaClip : 1;
 
-	// DrawModelArrayMultiObject@1402398fc, >> 0xF. Alpha stream only: drawn in the PRIMITIVES pass instead of ALPHA_MODEL,
-	// depth sorted against the primitives (PrimitiveRenderingDx11::BuildModelPrimitiveCommands@1402e0200).
+	// For those in alpha stream, drawn in PRIMITIVES pass instead of ALPHA_MODEL.
+	// Refs: DrawModelArrayMultiObject@1402398fc, >> 0xF; PrimitiveRenderingDx11::BuildModelPrimitiveCommands@1402e0200
+	// Note: whole model depth sorted against other primitives.
 	uint SortWithPrimitives : 1;
 
-	// BYTE 2-3
-	// =========
-
-	// DrawModelArrayMultiObject@140239648, >> 0x10 & 0xF. Drawn if 0 or the model's size level (0-8, Model::CalcLodParam2Vector@1401a7440) is below it.
-	// Dropped once the model's on-screen size in pixels is below
-	//     near - (near - far) * sqrt((RejectSizeLevel - 1) / 6)
-	// near/far = FmdlType20 LodNearSize/LodFarSize, 400/50 if 0. With those: 1=400, 2=257, 3=198, 4=153, 5=114, 6=80, 7=50.
+	// Drawn if 0 or the model's size level (0-8, Model::CalcLodParam2Vector@1401a7440) is below it.
+	// Dropped once the model's on-screen size in pixels is below `FmdlDrawInfo.LodNearSize - (FmdlDrawInfo.LodNearSize - FmdlDrawInfo.LodFarSize) * sqrt((RejectSizeLevel - 1) / 6)`
+	// 400/50 if 0. With those: 1=400, 2=257, 3=198, 4=153, 5=114, 6=80, 7=50.
+	// Refs: DrawModelArrayMultiObject@140239648, >> 0x10 & 0xF.
 	uint RejectSizeLevel : 4;
 
-	// DrawModelArrayMultiObject@140239912, & 0x7f00000. Decal stream only: sort key = Priority << 24 | material
-	// over every model in the pass, higher draws on top. On other meshes it is only their order in the file.
+	// In decal stream, the whole pass is sorted with key = Priority << 24 | material, higher draws on top. For deferred and forward meshes, this value does nothing but virtually always matches packet order.
+	// Refs: DrawModelArrayMultiObject@140239912
+	// Note: Only exception: forward glass pairs in pfa0_eqhd0_cov.fmdl, evb0_main0_def.fmdl.
 	uint Priority : 7;
 };
 
-struct FmdlPacketLod;
 typedef struct
 {
 	FMDL_PACKET_FLAGS Flags;
@@ -257,18 +218,20 @@ typedef struct
 	ushort MaterialInstanceIndex;
 	ushort BoneGroupIndex;
 
-	ushort DataLayoutDescIndex;
+	ushort InputLayoutDescIndex;
 
 	ushort VertexCount;
 	ushort VerticesStartIndex;
 
 	ushort Padding0 <hidden = true>;
 
-	FmdlPacketLod HighLodSpan;
+	// Used if no LODs
+	uint BaseIndicesStartIndex;
+	uint BaseIndexCount;
 
-	uint IndexSpansStartIndex; // Only actually used if some EXE byte says to use multiple slices. Each slice's StartIndex is relative to the main slice.
-	FSkip(0x14);
-} FmdlPacketDef <optimize = false, bgcolor = COLOR_FmdlPacketDef>;
+	uint LodDefsStartIndex; // Count is FmdlLodInfo.LodCount. Each def's IndicesStartIndex is relative to BaseIndicesStartIndex.
+	FSkip(0x14); // Always 0
+} FmdlPacket <optimize = false, bgcolor = COLOR_FmdlPacket>;
 
 typedef struct
 {
@@ -276,12 +239,12 @@ typedef struct
 
 	ushort Padding0 <hidden = true>;
 
-	_NameIndex MaterialIdIndex;
-	byte TextureParamCount;
-	byte VectorParamCount;
+	ushort ShaderTechniqueTableIndex;
+	ubyte TextureParamCount;
+	ubyte VectorParamCount;
 	ushort TextureParamsStartIndex;
 	ushort VectorParamsStartIndex;
-	
+
 	uint Padding1 <hidden = true>; Assert(Padding1 == 0);
 } FmdlMaterialInstance <optimize = false, bgcolor = COLOR_FmdlMaterialInstance>;
 
@@ -295,82 +258,84 @@ typedef struct
 
 typedef struct
 {
-	_NameIndex NameIdIndex; // For "/Assets/path/name.ftex" this is StrCode("name") if TPP or just "name.ext" (ext can be tga, psd, etc.) if GZ
+	_NameIndex NameIdIndex; // For "/Assets/path/name.ftex" this is StrCode("name.ext") if TPP or just "name.ext" if GZ where ext can be tga, psd, etc.
 	_PathIndex PathIndex; // For "/Assets/path/name.ftex" this is PathCode64("/Assets/path/name.ftex") if TPP or just "/Assets/path/" if GZ
 } FmdlTextureRefUnit <optimize = true, bgcolor = COLOR_FmdlTextureRefUnit>;
 
 typedef struct
 {
 	_NameIndex ParamIdIndex;
-	ushort ReferenceIndex; // Can be either a path index to a .ftex or an index into the material params buffer 
+	ushort ReferenceIndex; // Can be either a path index to a .ftex or an index into the vector buffer
 } FmdlMaterialParameter <optimize = true, bgcolor = COLOR_FmdlMaterialParameter>;
 
 typedef struct
 {
-	_NameIndex ShaderIdIndex;
+	_NameIndex ShaderTypeIdIndex;
 	_NameIndex TechniqueIdIndex;
-} FmdlMaterialPlatformAliasUnit <optimize = true, bgcolor = COLOR_FmdlMaterialPlatformAliasUnit>;
+} FmdlShaderTechniqueTable <optimize = true, bgcolor = COLOR_FmdlShaderTechniqueTable>;
 
 typedef struct
 {
-	byte BufferCount;
-	byte FormatElementCount;
-	ushort LayoutMask; // Always 1 << {last element's Usage}. This was likely meant to be a bitfield of all but they wrote = instead of |= in the loop
-	ushort BufferHeadersStartIndex;
-	ushort FormatElementsStartIndex;
-} FmdlPacketDataLayoutDesc <optimize = false, bgcolor = COLOR_FmdlPacketDataLayoutDesc>;
+	ubyte BindSlotCount;
+	ubyte ElementCount;
+	ushort LayoutMask; // Always 1 << (last element's Usage). This was likely meant to be a bitfield of all usages but I suspect they accidentally used = instead of |= when building the mask in the exporter.
+	ushort BindSlotDefsStartIndex;
+	ushort ElementsStartIndex;
+} FmdlInputLayoutDesc <optimize = false, bgcolor = COLOR_FmdlInputLayoutDesc>;
 
 typedef struct
 {
-	byte FileMeshBufferHeaderIndex;
-	byte FormatElementCount;
-	byte Stride;
-	byte BindSlot;
+	ubyte BufferIndex;
+	ubyte ElementCount;
+	ubyte Stride;
+	ubyte BindSlot;
 	uint Offset;
-} FmdlMeshBufferHeader <optimize = false, bgcolor = COLOR_FmdlMeshBufferHeader>;
+} FmdlInputLayoutBindSlotDef <optimize = false, bgcolor = COLOR_FmdlInputLayoutBindSlotDef>;
 
-enum <ubyte> MESH_BUFFER_FORMAT_ELEMENT_USAGE
+enum <ubyte> FMDL_INPUT_ELEMENT_USAGE
 {
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_POSITION = 0,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_WEIGHT0 = 1,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_NORMAL = 2,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_COLOR = 3,
+	FMDL_INPUT_ELEMENT_USAGE_POSITION = 0,
+	FMDL_INPUT_ELEMENT_USAGE_BONE_WEIGHT0 = 1,
+	FMDL_INPUT_ELEMENT_USAGE_NORMAL = 2,
+	FMDL_INPUT_ELEMENT_USAGE_COLOR = 3,
 
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_INDEX0 = 7,
+	FMDL_INPUT_ELEMENT_USAGE_BONE_INDEX0 = 7,
 
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_UV0 = 8,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_UV1 = 9,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_UV2 = 10,
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_UV3 = 11,
-	
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_WEIGHT1 = 12, // Second, complete skin onto the face rig: sums to 1 on its own (or 0)
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_BONE_INDEX1 = 13, // R16G16B16A16_UINT, relative to the first Flags.FaceRig bone (not a bone-group slot)
+	FMDL_INPUT_ELEMENT_USAGE_UV0 = 8,
+	FMDL_INPUT_ELEMENT_USAGE_UV1 = 9,
+	FMDL_INPUT_ELEMENT_USAGE_UV2 = 10,
+	FMDL_INPUT_ELEMENT_USAGE_UV3 = 11,
 
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE_TANGENT = 14,
+	FMDL_INPUT_ELEMENT_USAGE_BONE_WEIGHT1 = 12,
+	FMDL_INPUT_ELEMENT_USAGE_BONE_INDEX1 = 13,
+
+	FMDL_INPUT_ELEMENT_USAGE_TANGENT = 14,
 };
 
-enum <ubyte> MESH_BUFFER_FORMAT_ELEMENT_TYPE
+enum <ubyte> FMDL_INPUT_ELEMENT_FORMAT
 {
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R32G32B32_FLOAT = 1,
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16G16B16A16_UINT = 4,
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16G16B16A16_FLOAT = 6,
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R16G16_FLOAT = 7,
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R8G8B8A8_UNORM = 8,
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE_R8G8B8A8_UINT = 9,
+	FMDL_INPUT_ELEMENT_FORMAT_R32G32B32_FLOAT = 1,
+	FMDL_INPUT_ELEMENT_FORMAT_R16G16B16A16_UINT = 4,
+	FMDL_INPUT_ELEMENT_FORMAT_R16G16B16A16_FLOAT = 6,
+	FMDL_INPUT_ELEMENT_FORMAT_R16G16_FLOAT = 7,
+	FMDL_INPUT_ELEMENT_FORMAT_R8G8B8A8_UNORM = 8,
+	FMDL_INPUT_ELEMENT_FORMAT_R8G8B8A8_UINT = 9,
+	FMDL_INPUT_ELEMENT_FORMAT_R11G11B10_SNORM = 10,
 };
 
 typedef struct
 {
-	MESH_BUFFER_FORMAT_ELEMENT_USAGE Usage;
-	MESH_BUFFER_FORMAT_ELEMENT_TYPE Type;
-	ushort Offset;
-} FmdlMeshBufferFormatElement <optimize = false, bgcolor = COLOR_FmdlMeshBufferFormatElement>;
+	FMDL_INPUT_ELEMENT_USAGE Usage;
+	FMDL_INPUT_ELEMENT_FORMAT Format;
+	ubyte Offset;
+	ubyte Padding <hidden = true>; Assert(Padding == 0);
+} FmdlInputLayoutElement <optimize = false, bgcolor = COLOR_FmdlInputLayoutElement>;
 
 typedef struct
 {
 	BitfieldDisablePadding();
 	FMDL_BUFFER_TYPE BufferType : 16;
-	BitfieldEnablePacking();
+	BitfieldEnablePadding();
 	ushort Length;
 	uint Offset;
 } FmdlStringHeader <read = ReadString(Header.BuffersDataOffset + BufferHeaders[_BufferIndices[BufferType]].DataOffset + Offset, Length), optimize = false, bgcolor = COLOR_FmdlStringHeader>;
@@ -381,62 +346,72 @@ typedef struct
 	Vector3W Min;
 } FmdlBoundingBox <bgcolor = COLOR_FmdlBoundingBox>;
 
-enum <ushort> FMDL_FILE_MESH_BUFFER_TYPE
+enum <ubyte> FMDL_FILE_MESH_BUFFER_TYPE
 {
 	FMDL_FILE_MESH_BUFFER_TYPE_VBUFFER = 0,
-	FMDL_FILE_MESH_BUFFER_TYPE_INDEX_BUFFER = 1, // Clockwise relative to the vertex normals
+	FMDL_FILE_MESH_BUFFER_TYPE_INDEX_BUFFER = 1,
 };
 
 typedef struct
 {
 	FMDL_FILE_MESH_BUFFER_TYPE Type;
-	ushort Padding0 <hidden = true>;
+	ubyte Padding0 <hidden = true>; Assert(Padding0 == 0);
+	ushort Padding1 <hidden = true>; Assert(Padding1 == 0);
 
 	uint DataSize;
 	uint DataOffset;
-	
-	uint Padding1 <hidden = true>;
+
+	uint Padding2 <hidden = true>; Assert(Padding2 == 0);
 } FmdlFileMeshBufferHeader <optimize = false, bgcolor = COLOR_FmdlFileMeshBufferHeader>;
 
 typedef struct
 {
-	uint StartIndex;
-	uint Count;
-} FmdlPacketLod <optimize = true, bgcolor = COLOR_FmdlPacketLod>;
+	uint IndicesStartIndex;
+	uint IndexCount;
+} FmdlPacketLodDef <optimize = true, bgcolor = COLOR_FmdlPacketLodDef>;
 
 typedef struct
 {
 	ushort LodCount;
-	ushort Padding <hidden = true>;  Assert(Padding == 0);
-	float Unknown0;
-	float Unknown1;
-	float Unknown2;
-} FmdlPacketsLodDesc <optimize = true, bgcolor = COLOR_FmdlPacketsLodDesc>;
+	ushort Padding <hidden = true>; Assert(Padding == 0);
+	float ReductionStartMeanTriangleArea; // Roughly mean triangle area after first simplification step but hard to reproduce exactly for complex meshes.
+	float ReductionEndMeanTriangleArea; // Same for last stage
+	float TargetReductionRatio;
+} FmdlLodInfo <optimize = true, bgcolor = COLOR_FmdlLodInfo>;
 
 typedef struct
 {
-	uint64 Unknown; Assert(Unknown == 0);
-} FmdlType18 <optimize = true, bgcolor = COLOR_FmdlType18>;
+	ushort PairsStartIndex;
+	ushort PairCount;
+	uint Padding0 <hidden = true>; Assert(Padding0 == 0);
+} FmdlUnknownIdPairRange <optimize = true, bgcolor = COLOR_FmdlUnknownIdPairRange>;
 
 typedef struct
 {
-    uint Unknown0 <hidden = true>;
+	_NameIndex KeyIdIndex;
+	_NameIndex ValueIdIndex;
+} FmdlUnknownIdPair <optimize = true, bgcolor = COLOR_FmdlUnknownIdPair>;
 
-	float Unknown1; //Nulling triggers lowest LOD faces.
-	float Unknown2;
+// See Model::CalcLodParam for a more detailed LOD calculation
+typedef struct
+{
+	uint Unknown0 <hidden = true>; Assert(Unknown0 == 0);
 
-	float Unknown3;
+	float SurfaceArea;
+	float ModelPerUV; // sqrt(SurfaceArea) / sqrt(UV0 area)
 
-	float LodPolygonSize; //Always a whole number?
+	float LodTargetReductionRatio; // Intended last LOD / LOD0 poly count fraction
+
+	float LodPolygonSize; // Target average triangle size sqrt(area in px^2). 0 = default, 4 if skinned, else 20.
+
 	float LodNearSize;
 	float LodFarSize;
-	byte DrawRejectionLevel; // StaticModel's enum gets converted to this number
-    FSkip(3);
+	int DrawRejectionLevel; // StaticModel's enum gets converted to this number. Draw rejected beyond 2^DrawRejectionLevel * the view's LOD scale. -1 = default = 24, i.e. never rejected.
 
-	byte RejectFarRangeShadowCastLevel <read = ((this == 0) + 3)>; // StaticModel's enum gets converted to this number
+	int RejectFarRangeShadowCastLevel <read = ((this == 0) + 3)>; // StaticModel's enum gets converted to this number
 
 	FSkip(0x5C);
-} FmdlType20 <optimize = true, bgcolor = COLOR_FmdlType20>;
+} FmdlDrawInfo <optimize = true, bgcolor = COLOR_FmdlDrawInfo>;
 
 struct FmdlHeader
 {
@@ -451,8 +426,8 @@ struct FmdlHeader
 	uint Padding1 <hidden = true>;
 
 	uint BufferTypes;
-	uint Padding1 <hidden = true>;
-	
+	uint Padding2 <hidden = true>;
+
 	uint FeatureCount;
 	uint BufferCount;
 	uint FeaturesDataOffset;
@@ -483,108 +458,113 @@ for (bIdx = 0, rBIdx = 0, bFit = 1; bIdx < 4; bIdx++, bFit = bFit << 1 | ((int)b
 	_BufferIndices[bIdx] = ((Header.BufferTypes & bFit) == 0) ? -1 : rBIdx++;
 
 // Features
-if (_FeatureIndices[FMDL_FEATURE_TYPE_BONE_DEFS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_BONE_UNIT] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_DEFS]].DataOffset);
-	FmdlBoneUnit BoneDefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_DEFS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_UNIT]].DataOffset);
+	FmdlBoneUnit BoneUnits[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_UNIT]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_HEADERS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_UNIT] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_HEADERS]].DataOffset);
-	FmdlUnitHeader MeshGroupHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_HEADERS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNIT]].DataOffset);
+	FmdlUnitHeader UnitHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNIT]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_DEFS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_UNIT_DEF] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_DEFS]].DataOffset);
-	FmdlUnitDef MeshGroupDefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS_GROUP_DEFS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNIT_DEF]].DataOffset);
+	FmdlUnitDef UnitDefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNIT_DEF]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_PACKET] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS]].DataOffset);
-	FmdlPacketDef MeshDefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DEFS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PACKET]].DataOffset);
+	FmdlPacket Packets[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PACKET]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_INSTANCE_HEADERS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_INSTANCE] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_INSTANCE_HEADERS]].DataOffset);
-	FmdlMaterialInstance MaterialInstanceHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_INSTANCE_HEADERS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_INSTANCE]].DataOffset);
+	FmdlMaterialInstance MaterialInstances[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_INSTANCE]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_BONE_GROUPS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_BONE_GROUP] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_GROUPS]].DataOffset);
-	FmdlBoneGroup BoneGroups[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_GROUPS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_GROUP]].DataOffset);
+	FmdlBoneGroup BoneGroups[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BONE_GROUP]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_TEXTURE_REFS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_TEXTURE_REF] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_TEXTURE_REFS]].DataOffset);
-	FmdlTextureRefUnit TexturesRefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_TEXTURE_REFS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_TEXTURE_REF]].DataOffset);
+	FmdlTextureRefUnit TextureRefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_TEXTURE_REF]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_PARAMS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_PARAMETER] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_PARAMS]].DataOffset);
-	FmdlMaterialParameter MaterialParameters[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_PARAMS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_PARAMETER]].DataOffset);
+	FmdlMaterialParameter MaterialParameters[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MATERIAL_PARAMETER]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_SHADER_PLATFORM_ALIASES] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_SHADER_TECHNIQUE_TABLE] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_SHADER_PLATFORM_ALIASES]].DataOffset);
-	FmdlMaterialPlatformAliasUnit ShaderAliases[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_SHADER_PLATFORM_ALIASES]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_SHADER_TECHNIQUE_TABLE]].DataOffset);
+	FmdlShaderTechniqueTable ShaderTechniqueTables[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_SHADER_TECHNIQUE_TABLE]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DATA_LAYOUT_DESCS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_DESC] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DATA_LAYOUT_DESCS]].DataOffset);
-	FmdlPacketDataLayoutDesc MeshDataLayoutDescs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_DATA_LAYOUT_DESCS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_DESC]].DataOffset);
+	FmdlInputLayoutDesc InputLayoutDescs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_DESC]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MESH_BUFFER_HEADERS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_BIND_SLOT_DEF] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_BUFFER_HEADERS]].DataOffset);
-	FmdlMeshBufferHeader MeshBufferHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_BUFFER_HEADERS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_BIND_SLOT_DEF]].DataOffset);
+	FmdlInputLayoutBindSlotDef InputLayoutBindSlotDefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_BIND_SLOT_DEF]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_MESH_BUFFER_FORMAT_ELEMENTS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_ELEMENT] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_BUFFER_FORMAT_ELEMENTS]].DataOffset);
-	FmdlMeshBufferFormatElement MeshBufferFormatElements[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_MESH_BUFFER_FORMAT_ELEMENTS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_ELEMENT]].DataOffset);
+	FmdlInputLayoutElement InputLayoutElements[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_INPUT_LAYOUT_ELEMENT]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_STRING_HEADER] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_STRING] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_STRING_HEADER]].DataOffset);
-	FmdlStringHeader StringHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_STRING_HEADER]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_STRING]].DataOffset);
+	FmdlStringHeader StringHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_STRING]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_BOUNDING_BOXES] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_BOUNDING_BOX] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BOUNDING_BOXES]].DataOffset);
-	FmdlBoundingBox BoundingBoxes[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BOUNDING_BOXES]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BOUNDING_BOX]].DataOffset);
+	FmdlBoundingBox BoundingBoxes[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_BOUNDING_BOX]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADERS] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADER] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADERS]].DataOffset);
-	FmdlFileMeshBufferHeader FileMeshBufferHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADERS]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADER]].DataOffset);
+	FmdlFileMeshBufferHeader FileMeshBufferHeaders[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADER]])];
 }
 if (_FeatureIndices[FMDL_FEATURE_TYPE_LOD_INFO] != -1)
 {
 	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_LOD_INFO]].DataOffset);
-	FmdlPacketsLodDesc LodInfo; Assert(GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_LOD_INFO]]) == 1);
+	FmdlLodInfo LodInfo; Assert(GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_LOD_INFO]]) == 1);
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_IBUFFER_SLICES] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_PACKET_LOD_DEF] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_IBUFFER_SLICES]].DataOffset);
-	FmdlPacketLod IBufferSlices[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_IBUFFER_SLICES]])];
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PACKET_LOD_DEF]].DataOffset);
+	FmdlPacketLodDef PacketLodDefs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PACKET_LOD_DEF]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_UNK_18] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR_RANGE] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNK_18]].DataOffset);
-	FmdlType18 Type18;
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR_RANGE]].DataOffset);
+	FmdlUnknownIdPairRange UnknownIdPairRanges[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR_RANGE]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_UNK_20] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNK_20]].DataOffset);
-	FmdlType20 Type20;
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR]].DataOffset);
+	FmdlUnknownIdPair UnknownIdPairs[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR]])];
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_PATH_HASHES] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_DRAW_INFO] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH_HASHES]].DataOffset);
-	PathCode64 Paths[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH_HASHES]])] <bgcolor = COLOR_PathCode64>;
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_DRAW_INFO]].DataOffset);
+	FmdlDrawInfo DrawInfo;
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_NAME_HASHES] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_PATH] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_NAME_HASHES]].DataOffset);
-	StrCode Names[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_NAME_HASHES]])] <bgcolor = COLOR_StrCode>;
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH]].DataOffset);
+	PathCode64 Paths[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH]])] <bgcolor = COLOR_PathCode64>;
+}
+if (_FeatureIndices[FMDL_FEATURE_TYPE_STRING_ID] != -1)
+{
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_STRING_ID]].DataOffset);
+	StrCode StringIds[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_STRING_ID]])] <bgcolor = COLOR_StrCode>;
 }
