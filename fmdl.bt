@@ -42,7 +42,7 @@ enum <ubyte> FMDL_FEATURE_TYPE
 	FMDL_FEATURE_TYPE_INPUT_LAYOUT_DESC = 9,
 	FMDL_FEATURE_TYPE_INPUT_LAYOUT_BIND_SLOT_DEF = 10,
 	FMDL_FEATURE_TYPE_INPUT_LAYOUT_ELEMENT = 11,
-	FMDL_FEATURE_TYPE_STRING = 12,
+	FMDL_FEATURE_TYPE_STRING = 12, // GZ only
 	FMDL_FEATURE_TYPE_BOUNDING_BOX = 13,
 	FMDL_FEATURE_TYPE_FILE_MESH_BUFFER_HEADER = 14,
 	FMDL_FEATURE_TYPE_LOD_INFO = 16,
@@ -50,8 +50,8 @@ enum <ubyte> FMDL_FEATURE_TYPE
 	FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR_RANGE = 18,
 	FMDL_FEATURE_TYPE_UNKNOWN_ID_PAIR = 19,
 	FMDL_FEATURE_TYPE_DRAW_INFO = 20,
-	FMDL_FEATURE_TYPE_PATH = 21,
-	FMDL_FEATURE_TYPE_STRING_ID = 22,
+	FMDL_FEATURE_TYPE_PATH_ID = 21, // TPP only
+	FMDL_FEATURE_TYPE_STRING_ID = 22, // TPP only
 };
 
 enum <ubyte> FMDL_BUFFER_TYPE
@@ -82,8 +82,8 @@ typedef struct
 	uint DataSize;
 } BufferHeader <optimize = false, bgcolor = COLOR_BufferHeader>;
 
-typedef ushort _NameIndex;
-typedef ushort _PathIndex;
+typedef ushort _StringIndex; // Indexes StringIds if TPP or StringHeaders if GZ
+typedef ushort _PathIndex; // Indexes PathIds if TPP or StringHeaders if GZ
 
 struct FMDL_BONE_FLAGS
 {
@@ -96,7 +96,7 @@ struct FMDL_BONE_FLAGS
 
 typedef struct
 {
-	_NameIndex NameIdIndex;
+	_StringIndex NameIdIndex;
 	short ParentIndex; // -1 = root. For SubSkeleton bones, ParentIndex and vbuffer BoneIndex1 are both relative to first bone listed with the flag.
 	ushort BoundingBoxIndex; // Box = bounds of all vertices weighted to this bone
 	FMDL_BONE_FLAGS Flags;
@@ -116,7 +116,7 @@ struct FMDL_UNIT_FLAGS
 
 typedef struct
 {
-	_NameIndex NameIdIndex;
+	_StringIndex NameIdIndex;
 	FMDL_UNIT_FLAGS Flags;
 	short ParentIndex;
 	short FragmentPositionVectorIndex;
@@ -237,7 +237,7 @@ typedef struct
 
 typedef struct
 {
-	_NameIndex NameIdIndex;
+	_StringIndex NameIdIndex;
 
 	ushort Padding0 <hidden = true>;
 
@@ -260,20 +260,20 @@ typedef struct
 
 typedef struct
 {
-	_NameIndex NameIdIndex; // For "/Assets/path/name.ftex" this is StrCode("name.ext") if TPP or just "name.ext" if GZ where ext can be tga, psd, etc.
+	_StringIndex NameIdIndex; // For "/Assets/path/name.ftex" this is StrCode("name.ext") if TPP or just "name.ext" if GZ where ext can be tga, psd, etc.
 	_PathIndex PathIndex; // For "/Assets/path/name.ftex" this is PathCode64("/Assets/path/name.ftex") if TPP or just "/Assets/path/" if GZ
 } FmdlTextureRefUnit <optimize = true, bgcolor = COLOR_FmdlTextureRefUnit>;
 
 typedef struct
 {
-	_NameIndex ParamIdIndex;
+	_StringIndex ParamIdIndex;
 	ushort ReferenceIndex; // Indexes TextureRefs for texture parameters or the vector buffer for vector parameters
 } FmdlMaterialParameter <optimize = true, bgcolor = COLOR_FmdlMaterialParameter>;
 
 typedef struct
 {
-	_NameIndex ShaderTypeIdIndex;
-	_NameIndex TechniqueIdIndex;
+	_StringIndex ShaderTypeIdIndex;
+	_StringIndex TechniqueIdIndex;
 } FmdlShaderTechniqueTable <optimize = true, bgcolor = COLOR_FmdlShaderTechniqueTable>;
 
 typedef struct
@@ -387,8 +387,8 @@ typedef struct
 
 typedef struct
 {
-	_NameIndex KeyIdIndex;
-	_NameIndex ValueIdIndex;
+	_StringIndex KeyIdIndex;
+	_StringIndex ValueIdIndex;
 } FmdlUnknownIdPair <optimize = true, bgcolor = COLOR_FmdlUnknownIdPair>;
 
 // See Model::CalcLodParam for a more detailed LOD calculation
@@ -557,10 +557,10 @@ if (_FeatureIndices[FMDL_FEATURE_TYPE_DRAW_INFO] != -1)
 	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_DRAW_INFO]].DataOffset);
 	FmdlDrawInfo DrawInfo;
 }
-if (_FeatureIndices[FMDL_FEATURE_TYPE_PATH] != -1)
+if (_FeatureIndices[FMDL_FEATURE_TYPE_PATH_ID] != -1)
 {
-	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH]].DataOffset);
-	PathCode64 Paths[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH]])] <bgcolor = COLOR_PathCode64>;
+	FSeek(Header.FeaturesDataOffset + FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH_ID]].DataOffset);
+	PathCode64 Paths[GetFeatureEntryCount(FeatureHeaders[_FeatureIndices[FMDL_FEATURE_TYPE_PATH_ID]])] <bgcolor = COLOR_PathCode64>;
 }
 if (_FeatureIndices[FMDL_FEATURE_TYPE_STRING_ID] != -1)
 {
