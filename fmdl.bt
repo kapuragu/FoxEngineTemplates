@@ -80,7 +80,7 @@ typedef struct
 	ushort Padding1 <hidden = true>; Assert(Padding1 == 0);
 	uint DataOffset;
 	uint DataSize;
-} BufferHeader <bgcolor = COLOR_BufferHeader>;
+} BufferHeader <optimize = false, bgcolor = COLOR_BufferHeader>;
 
 typedef ushort _NameIndex;
 typedef ushort _PathIndex;
