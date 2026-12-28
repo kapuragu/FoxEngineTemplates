@@ -37,7 +37,7 @@ typedef struct
 	// 			uint VertexCount;
 	// 			uint VerticesIndexOffset;
 
-	// 			uint Unknown0Or1; Assert(Unknown0Or1 == 0 || Unknown0Or1 == 1);
+	// 			uint HasEmbeddedVertices; Assert(HasEmbeddedVertices == 0 || HasEmbeddedVertices == 1);
 
 	// 			uint OriginIndex;
 
@@ -49,7 +49,7 @@ typedef struct
 	// 		} VertexHeader; // Name taken from PES RTTI
 
 	// 		// mgsvtpp.exe!141bd7e9c
-	// 		if ((Header.Flags & GEO_SHAPE_FLAGS_USE_FMDL_VERTEX_DATA) == 0)
+	// 		if ((Header.Flags & GEO_SHAPE_FLAGS_USE_FMDL_VERTICES) == 0)
 	// 		{
 	// 			Vector3W VertexData[VertexHeader.VertexCount] <optimize = true>;
 
@@ -128,7 +128,7 @@ struct GeoBlock  // Name taken from PES RTTI
 			j = j_minusOne;
 			iteratorIndex = iteratorIndex_minusOne;
 			FSeek(ptr);
-			if ((ReadUInt() & 0x200) == 0) // if (Shape.Header.Info.Flags & GEO_SHAPE_FLAGS_NO_CHILD == 0)
+			if ((ReadUInt() & 0x200) == 0) // Skip GEO_SHAPE_FLAGS_DISABLED
 			{
 				GeoShape Shape;
 
