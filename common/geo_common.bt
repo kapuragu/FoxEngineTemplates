@@ -41,31 +41,31 @@ typedef struct
 
 	uint64 GEO_TRAP_TAGS_NoCliff : 1; // 0x100
 	uint64 GEO_TRAP_TAGS_NoRainEffect : 1; // 0x200
-	uint64 GEO_TRAP_TAGS_x60e79a58dcc3 : 1; // 0x400
+	uint64 GEO_TRAP_TAGS_NoRocketArm : 1; // 0x400
 	uint64 GEO_TRAP_TAGS_GimmickNoFulton : 1; // 0x800
 
 	uint64 GEO_TRAP_TAGS_innerZone : 1; // 0x1000
 	uint64 GEO_TRAP_TAGS_outerZone : 1; // 0x2000
 	uint64 GEO_TRAP_TAGS_hotZone : 1; // 0x4000
-	uint64 GEO_TRAP_TAGS_x439898dcbf83 : 1; // 0x8000
+	uint64 GEO_TRAP_TAGS_gameoverZone : 1; // 0x8000
 
-	uint64 GEO_TRAP_TAGS_xe780e431a068 : 1; // 0x10000
-	uint64 GEO_TRAP_TAGS_x53827eed3fbc : 1; // 0x20000
-	uint64 GEO_TRAP_TAGS_x7e1121c5cb93 : 1; // 0x40000
-	uint64 GEO_TRAP_TAGS_xcadd57b76a83 : 1; // 0x80000
+	uint64 GEO_TRAP_TAGS_CombatArea1 : 1; // 0x10000
+	uint64 GEO_TRAP_TAGS_CombatArea2 : 1; // 0x20000
+	uint64 GEO_TRAP_TAGS_CombatArea3 : 1; // 0x40000
+	uint64 GEO_TRAP_TAGS_CombatArea4 : 1; // 0x80000
 
-	uint64 GEO_TRAP_TAGS_xe689072c4df8 : 1; // 0x100000
-	uint64 GEO_TRAP_TAGS_x6d14396ebbe5 : 1; // 0x200000 - from 2020 caplag: "mgo/cuba underground, and also watchtower south of helipad" + "Doors? Something with doors? 2 x 2 x 25"
+	uint64 GEO_TRAP_TAGS_xe689072c4df8 : 1; // 0x100000 - name unknown; excludes collection/pickable/breakable-gimmick targets from interrogation results
+	uint64 GEO_TRAP_TAGS_x6d14396ebbe5 : 1; // 0x200000 - name unknown, no reader found in Tpp_main_win64.exe (maybe MGO-only); from 2020 caplag: "mgo/cuba underground, and also watchtower south of helipad" + "Doors? Something with doors? 2 x 2 x 25"
 	uint64 GEO_TRAP_TAGS_NoStepOn : 1; // 0x400000
 	uint64 GEO_TRAP_TAGS_HalationEffect : 1; // 0x800000
 
-	uint64 GEO_TRAP_TAGS_Unnamed1 : 1; // 0x1000000
-	uint64 GEO_TRAP_TAGS_Unnamed2 : 1; // 0x2000000
+	uint64 GEO_TRAP_TAGS_Unnamed1 : 1; // 0x1000000 - Runtime-created TrapBody GeomHeaders set this
+	uint64 GEO_TRAP_TAGS_Unnamed2 : 1; // 0x2000000 - Runtime-created TriggerTrap GeomHeaders set this
 	uint64 GEO_TRAP_TAGS_Unused2 : 1 <hidden = true>; Assert(GEO_TRAP_TAGS_Unused2 == 0); // 0x4000000
 	uint64 GEO_TRAP_TAGS_Unused3 : 1 <hidden = true>; Assert(GEO_TRAP_TAGS_Unused3 == 0); // 0x8000000
 
-	uint64 GEO_TRAP_TAGS_xd6ee65d20b7a : 1; // 0x10000000
-	uint64 GEO_TRAP_TAGS_xf287ba9cb7e3 : 1; // 0x20000000
+	uint64 GEO_TRAP_TAGS_ParasiteCombatArea : 1; // 0x10000000
+	uint64 GEO_TRAP_TAGS_NoJehutyArm : 1; // 0x20000000
 	uint64 GEO_TRAP_TAGS_NoFulton : 1; // 0x40000000
 	uint64 GEO_TRAP_TAGS_Waterfall: 1; // 0x80000000 for convenience in 010 but the tag is actually 0xffffffff80000000, signalling that there are no higher-value tags
 	//BitfieldEnablePadding();
@@ -218,36 +218,41 @@ typedef struct
 
 enum <uint> GEO_PRIM_TYPE
 {
-	GEO_PRIM_TYPE_DOT = 0,			// Multi-entry (zero means only one allowed) size: 0x30
-	GEO_PRIM_TYPE_LINE = 1,			// Multi-entry (zero means only one allowed) size: 0x30
-	GEO_PRIM_TYPE_POLY = 2,			// Multi-entry (zero means only one allowed) size: 0xA
-	GEO_PRIM_TYPE_BOX = 3,			// Multi-entry (zero means only one allowed) size: 0x60
-	GEO_PRIM_TYPE_AABB = 4,			// Multi-entry (zero means only one allowed) size: 0x20
-	GEO_PRIM_TYPE_REFERENCE = 5,	// Multi-entry (zero means only one allowed) size: 0x80
-	GEO_PRIM_TYPE_UNKNOWN6 = 6,		// Multi-entry (zero means only one allowed) size: 0
-	GEO_PRIM_TYPE_PYRAMID = 7,		// Multi-entry (zero means only one allowed) size: 0
-	GEO_PRIM_TYPE_PATH = 8,			// Multi-entry (zero means only one allowed) size: 0x8
-	GEO_PRIM_TYPE_UNKNOWN9 = 9,		// Multi-entry (zero means only one allowed) size: 0
-	GEO_PRIM_TYPE_UNKNOWN10 = 10,	// Multi-entry (zero means only one allowed) size: 0
-	GEO_PRIM_TYPE_FREE_AREA = 11,	// Multi-entry (zero means only one allowed) size: 0x10
+	GEO_PRIM_TYPE_DOT = 0,				// Multi-entry (zero means only one allowed) size: 0x30
+	GEO_PRIM_TYPE_LINE = 1,				// Multi-entry (zero means only one allowed) size: 0x30
+	GEO_PRIM_TYPE_POLY = 2,				// Multi-entry (zero means only one allowed) size: 0xA
+	GEO_PRIM_TYPE_BOX = 3,				// Multi-entry (zero means only one allowed) size: 0x60
+	GEO_PRIM_TYPE_AABB = 4,				// Multi-entry (zero means only one allowed) size: 0x20
+	GEO_PRIM_TYPE_REFERENCE = 5,		// Multi-entry (zero means only one allowed) size: 0x80
+	GEO_PRIM_TYPE_PRISM = 6,			// Multi-entry (zero means only one allowed) size: 0
+	GEO_PRIM_TYPE_PYRAMID = 7,			// Multi-entry (zero means only one allowed) size: 0
+	GEO_PRIM_TYPE_PATH = 8,				// Multi-entry (zero means only one allowed) size: 0x8
+	GEO_PRIM_TYPE_TERRAIN_PATCH = 9,	// Runtime-only (CheckTerrainPatch)
+	GEO_PRIM_TYPE_TERRAIN_TILE = 10,	// Runtime-only (CheckTerrainTile)
+	GEO_PRIM_TYPE_FREE_AREA = 11,		// Multi-entry (zero means only one allowed) size: 0x10
+};
+
+enum <uint> GEO_UNIT_DATA_TYPE
+{
+	GEO_UNIT_DATA_TYPE_NONE = 0,
+	GEO_UNIT_DATA_TYPE_TRAP = 1,	// 0x8: TrapBody handle
+	GEO_UNIT_DATA_TYPE_TARGET = 2,	// 0x8: TargetObject*
+	GEO_UNIT_DATA_TYPE_PATH = 4,	// 0x10: Path2Body handle, PathGeomHeader handle
 };
 
 typedef enum <uint>
 {
-	GEO_SHAPE_FLAGS_UNKNOWN6 = 0x1,				// Tpp_main_win64.exe!141a3b26d, Found in TRAP.
-	GEO_SHAPE_FLAGS_UNKNOWN9 = 0x2,				// Tpp_main_win64.exe!141a3b26d
-	GEO_SHAPE_FLAGS_UNKNOWN4 = 0x4,				// Tpp_main_win64.exe!141a3b26d, Found in GPFP.
-
-	GEO_SHAPE_FLAGS_IS_INSERTED_CHILD = 0x10,	// Tpp_main_win64.exe!141a3b1bc // info << 8
-	GEO_SHAPE_FLAGS_DISABLED = 0x20,			// mgsvtpp.exe!141bdc498 // info & 0x200
-	GEO_SHAPE_FLAGS_DOUBLE_SIDED = 0x200,		// Tpp_main_win64.exe!141a05b40
-	GEO_SHAPE_FLAGS_USE_FMDL_VERTICES = 0x800,	// mgsvtpp.exe!141bd7e30 // info & 0x8000
-	GEO_SHAPE_FLAGS_UNKNOWN10 = 0x1000,			// Tpp_main_win64.exe!141a4b3a2 // info & 0x10000
-	GEO_SHAPE_FLAGS_HAS_CHILD = 0x2000,			// mgsvtpp.exe!141bdc7a7 // info >> 0x11
-	GEO_SHAPE_FLAGS_UNKNOWN7 = 0x4000,			// ????????????????????? // info >> 0x12
-	GEO_SHAPE_FLAGS_HAS_REF_MATRIX = 0x8000,	// mgsvtpp.exe!141bdc830, Tpp_main_win64.exe!141a3b26d, 141a45f50 // info >> 0x13, runtime-only, adds 0x40-byte payload
-	GEO_SHAPE_FLAGS_UNKNOWN3 = 0x20000,			// Tpp_main_win64.exe!141a3b26d, Tpp_main_win64.exe!141a4b370 // info >> 0x15, & 0x200000 adds some sort of 0x20-byte payload
-	GEO_SHAPE_FLAGS_UNKNOWN5 = 0x80000,			// Found in GPFP and TRAP. // mgsvtpp.exe!141bdc830
+	GEO_SHAPE_FLAGS_IS_INSERTED_CHILD = 0x1,	// Runtime-only. Added by GEO_GeomConnectParent
+	GEO_SHAPE_FLAGS_DISABLED = 0x2,				// Runtime-only. Skipped by checks
+	GEO_SHAPE_FLAGS_NO_CHILD_CHECK = 0x4,		// Runtime-only, on the checker. Don't descend into target children
+	GEO_SHAPE_FLAGS_DOUBLE_SIDED = 0x20,		// Accept back-face hits
+	GEO_SHAPE_FLAGS_USE_FMDL_VERTICES = 0x80,	// Vertices come from the FMDL
+	GEO_SHAPE_FLAGS_SORT_RESULTS = 0x100,		// Runtime-only, on the checker. Keep the nearest results
+	GEO_SHAPE_FLAGS_BOUNDING_VOLUME = 0x200,	// Overlap-only test, no result. If test passes, children are checked
+	GEO_SHAPE_FLAGS_UNKNOWN18 = 0x400,			// Not read by the runtime. In practice is on thin meshes (railings, grating)
+	GEO_SHAPE_FLAGS_HAS_DYNA_DATA = 0x800,		// Runtime-only. 0x20 bytes after prims: matrix offset, owner ID, collision handle
+	GEO_SHAPE_FLAGS_UNKNOWN21 = 0x2000,			// Runtime-only. 0x20 bytes after dyna data, unread
+	GEO_SHAPE_FLAGS_HAS_UNIT_DATA = 0x8000,		// Unit data follows; size set by UnitDataType
 } GEO_SHAPE_FLAGS <read = ReadGEO_SHAPE_FLAGS>;
 string ReadGEO_SHAPE_FLAGS(GEO_SHAPE_FLAGS flags)
 {
@@ -255,7 +260,7 @@ string ReadGEO_SHAPE_FLAGS(GEO_SHAPE_FLAGS flags)
 	local uint i;
 	local string enumName;
 	local GEO_SHAPE_FLAGS temp;
-	for (i = 1; i < 0x100000; i = i << 1)
+	for (i = 1; i < 0x10000; i = i << 1)
 	{
 		temp = flags & i;
 		enumName = EnumToString(temp);
@@ -270,10 +275,9 @@ struct GeoGeomHeader
 {
 	GEO_PRIM_TYPE Type : 4 <bgcolor = 0x0080ff>;
 
-	GEO_SHAPE_FLAGS Flags : 20 <bgcolor = 0x0080ff>; Assert((Flags & ~(GEO_SHAPE_FLAGS_DOUBLE_SIDED | GEO_SHAPE_FLAGS_UNKNOWN7 | GEO_SHAPE_FLAGS_HAS_CHILD | GEO_SHAPE_FLAGS_USE_FMDL_VERTICES)) == 0); // mgsvtpp.exe!141bdc492
-	//Assert(((Flags & GEO_SHAPE_FLAGS_DOUBLE_SIDED) != 0) == ((Flags & GEO_SHAPE_FLAGS_UNKNOWN7) != 0));
-	if ((Flags & GEO_SHAPE_FLAGS_UNKNOWN7) != 0)
-		Printf("GeoGeomHeader with GEO_SHAPE_FLAGS_UNKNOWN7 at %Lu.\n", startof(this));
+	GEO_UNIT_DATA_TYPE UnitDataType : 4 <bgcolor = 0x0080ff>; Assert(UnitDataType == GEO_UNIT_DATA_TYPE_NONE);
+
+	GEO_SHAPE_FLAGS Flags : 16 <bgcolor = 0x0080ff>; Assert((Flags & ~(GEO_SHAPE_FLAGS_DOUBLE_SIDED | GEO_SHAPE_FLAGS_UNKNOWN18 | GEO_SHAPE_FLAGS_BOUNDING_VOLUME | GEO_SHAPE_FLAGS_USE_FMDL_VERTICES)) == 0); // mgsvtpp.exe!141bdc492
 
 	uint PrimCount : 8 <bgcolor = 0x0080ff>;
 
@@ -287,7 +291,7 @@ struct GeoGeomHeader
 	int PreviousHeaderOffset : 28 <read = (this << 4)>;
 	int PreviousHeaderOffsetPadding : 4 <hidden = true>; Assert(PreviousHeaderOffsetPadding == 0);
 
-	int ChildHeaderOffset : 28 <read = (this << 4)>; Assert(((Flags & GEO_SHAPE_FLAGS_HAS_CHILD) != 0) == (ChildHeaderOffset != 0)); //Assert(((Flags & GEO_SHAPE_FLAGS_NO_CHILD) != 0) == (ChildHeaderOffset == 0));
+	int ChildHeaderOffset : 28 <read = (this << 4)>; Assert(((Flags & GEO_SHAPE_FLAGS_BOUNDING_VOLUME) != 0) == (ChildHeaderOffset != 0));
 	int ChildHeaderOffsetPadding : 4 <hidden = true>; Assert(ChildHeaderOffsetPadding == 0);
 	
 	GEO_COL_A Tags;
@@ -302,20 +306,18 @@ struct GeoPathGeomHeader
 {
 	GEO_PRIM_TYPE Type : 4 <bgcolor = 0x0080ff>;
 
-	GEO_SHAPE_FLAGS Flags : 20 <bgcolor = 0x0080ff>; Assert(Flags == (GEO_SHAPE_FLAGS_UNKNOWN4 | GEO_SHAPE_FLAGS_UNKNOWN5));
+	GEO_UNIT_DATA_TYPE UnitDataType : 4 <bgcolor = 0x0080ff>; Assert(UnitDataType == GEO_UNIT_DATA_TYPE_PATH);
+
+	GEO_SHAPE_FLAGS Flags : 16 <bgcolor = 0x0080ff>; Assert(Flags == GEO_SHAPE_FLAGS_HAS_UNIT_DATA);
 
 	uint PrimCount : 8 <bgcolor = 0x0080ff>;
 
-	// Each of these offsets are in terms of the number of lines, so scale them by 16, aka shift by 4 bits.
-	// To check if the VertexBufferOffset goes anywhere, it checks if (VertexBufferOffset & 0x0fffffff) == 0.
-	// Those "mystery" "4 bits are probably from the shift, especially since PES, which doesn't do any shifting by 4, just treats the whole uint as the offset
-	// Nonetheless, ensure the top 4 bits aren't used.
 	int NextHeaderOffset; Assert(NextHeaderOffset == 0);
 
 	int PreviousHeaderOffset; Assert(PreviousHeaderOffset == 0);
 
 	int ChildHeaderOffset; Assert(ChildHeaderOffset == 0);
-	
+
 	GEO_PATH_TAGS Tags;
 
 	StrCode32 Name;	// With gimmicks, it has to be the gimmick instance name as StrCode32 hash, ie <_n0000|srt_>. 
@@ -328,7 +330,9 @@ struct GeoTrapGeomHeader
 {
 	GEO_PRIM_TYPE Type : 4 <bgcolor = 0x0080ff>;
 
-	GEO_SHAPE_FLAGS Flags : 20 <bgcolor = 0x0080ff>; Assert(Flags == (GEO_SHAPE_FLAGS_UNKNOWN5 | GEO_SHAPE_FLAGS_UNKNOWN6));
+	GEO_UNIT_DATA_TYPE UnitDataType : 4 <bgcolor = 0x0080ff>; Assert(UnitDataType == GEO_UNIT_DATA_TYPE_TRAP);
+
+	GEO_SHAPE_FLAGS Flags : 16 <bgcolor = 0x0080ff>; Assert(Flags == GEO_SHAPE_FLAGS_HAS_UNIT_DATA);
 
 	uint PrimCount : 8 <bgcolor = 0x0080ff>;
 
@@ -385,12 +389,20 @@ typedef struct
 	Vector3W BoundingBoxCenter <bgcolor = 0xDBC48F>;
 } GeoPrimAabb; // Name taken from PES RTTI
 
+// GeoPrimPrism - PlaneCount * { Vector3 Position; Vector3 Normal; }
+
 typedef struct
 {
 	GEO_EDGE_TAGS Tags;
 	ushort InIndex;
 	ushort OutIndex;
 } GeoPrimPath;
+
+typedef struct
+{
+	uint64 Path2BodyHandle; Assert(Path2BodyHandle == 0);			// Runtime-only (PathCreateGeom)
+	uint64 PathGeomHeaderHandle; Assert(PathGeomHeaderHandle == 0);	// Runtime-only (PathGeomHeader ctor)
+} GeoPathUnitData;
 
 typedef struct
 {
@@ -409,7 +421,7 @@ struct GeoVertexHeader // Name taken from PES RTTI
 	uint VertexCount;
 	uint VerticesIndexOffset;
 
-	uint Unknown0Or1; Assert(Unknown0Or1 == 0 || Unknown0Or1 == 1);
+	uint HasEmbeddedVertices; Assert(HasEmbeddedVertices == 0 || HasEmbeddedVertices == 1); // Always !USE_FMDL_VERTICES
 
 	uint OriginIndex;
 

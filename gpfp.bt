@@ -91,6 +91,7 @@ typedef struct
 				{
 				case GEO_PRIM_TYPE_PATH:
 					GeoPrimPath Prim[Header.PrimCount] <optimize = true, bgcolor = COLOR_EDGE>;
+					GeoPathUnitData UnitData;
 					break;
 				default:
 					Assert(false, "Unknown GEO_PRIM_TYPE type detected!");
