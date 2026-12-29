@@ -25,6 +25,8 @@ string ResolveHashFunc(StrCode32& hash)
 	case 3187573380: return "LOCATOR";
 	case 2036377104: return "GLOBALSRT";
 	case 2053459263: return "FRAGMENT"; 
+	case 1337830127: return "UNIT_TRACK";
+	case 999978884: return "MTP_NAME_LIST";
 
 	// Parameter names
 	case 2570203771: return "TARGET_NAME";

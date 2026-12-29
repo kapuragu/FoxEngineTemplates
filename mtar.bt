@@ -87,7 +87,7 @@ if (Header.CommonInfoOffset != 0)
 			uint NextNodeOffset;
 		
 			uint Padding <hidden = true>; Assert(Padding == 0);
-		} MtarMiniDataNode <read = (Name.hash), bgcolor = COLOR_HEADER>;
+		} MtarMiniDataNode <read = ResolveHashFunc(this.Name), bgcolor = COLOR_HEADER>;
 		
 		local int64 nodePos = FTell();
 		local uint mnIdx = 0;
@@ -97,21 +97,26 @@ if (Header.CommonInfoOffset != 0)
 
 			MtarMiniDataNode Node;
 
-			switch (Node.Name.hash)
+			switch (ResolveHashFunc(Node.Name))
 			{
-				case 1337830127:
+				case "UNIT_TRACK":
 					Assert(mnIdx == 0);
 					disableTrackData = true;
 					TrackHeader LayoutTrack;
 					disableTrackData = false;
 					break;
-				case 2447659851:
+				case "SKL_LIST":
 					Assert((Header.Flags & MTAR_FLAGS_HAS_SKEL_LIST) != 0);
-					StringData2 SkeletonList;
+					struct MiniStringData
+					{
+						uint EntryCount <hidden = true>;
+						local int64 strIdx;
+						StrCode32 Entries[EntryCount] <optimize = true>;
+					} SkeletonList;
 					break;
-				case 999978884:
+				case "MTP_NAME_LIST":
 					Assert(mnIdx == 1);
-					struct MotionPointList2
+					struct MiniMotionPointList
 					{
 						uint Count <hidden = true>;
 						struct

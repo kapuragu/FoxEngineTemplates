@@ -332,13 +332,6 @@ struct StringData
 	}
 };
 
-struct StringData2
-{
-	uint EntryCount <hidden = true>;
-	local int64 strIdx;
-	StrCode32 Entries[EntryCount] <optimize = true>;
-};
-
 enum <uint> NODE_TYPE
 {
 	NODE_TYPE_STRINGDATA = 0,
