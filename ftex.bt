@@ -77,7 +77,7 @@ struct FtexHeader
     uint Padding3 <hidden = true>; Assert(Padding3 == 0);
     uint64 Padding4 <hidden = true>; Assert(Padding4 == 0);
 
-    FSkip(16);
+    MD5 SourceHash; // MD5 is unconfirmed but appears to track source files.
 } Header <bgcolor = C_HEADER>;
 
 struct FtexMipmapDef
