@@ -13,6 +13,7 @@ enum <uint> FTEX_FEATURE_FLAGS
 	FTEX_FEATURE_FLAGS_CUBE = 0b0000000000000000000000100,
 	FTEX_FEATURE_FLAGS_NORMAL = 0b0000000000000000000001000,
 	FTEX_FEATURE_FLAGS_STREAMED = 0b1000000000000000000000000,
+	FTEX_FEATURE_FLAGS_UNKNOWN = 0b100000000000000000000000000000, // Found in Cpt_icon_gun.ftex, a no-subfile texture.
 };
 
 enum <ushort> FTEX_PIXEL_FORMAT
@@ -45,6 +46,11 @@ typedef enum <ushort>
 struct FtexHeader
 {
     char Signature[4] <hidden = true>;
+    if (Signature == "XETF")
+        BigEndian();
+    else
+        Assert(Signature == "FTEX");
+
     float Version;
     FTEX_PIXEL_FORMAT PixelFormat;
     ushort Width;
@@ -55,7 +61,8 @@ struct FtexHeader
     FTEX_FILTER_TYPE FilterType;
     FTEX_ADDRESSING_MODE AddressingMode;
 
-    ushort Unknown0 <hidden = true>; Assert(Unknown0 == 1); // Unread by the game.
+    byte Unknown0 <hidden = true>; Assert(Unknown0 == 1);
+    byte Unknown1 <hidden = true>; Assert(Unknown1 == 0);
 
     ushort Padding0 <hidden = true>; Assert(Padding0 == 0); // Read by the game if endian flipping but not used.
 
@@ -70,7 +77,7 @@ struct FtexHeader
     uint Padding3 <hidden = true>; Assert(Padding3 == 0);
     uint64 Padding4 <hidden = true>; Assert(Padding4 == 0);
 
-    FSkip(16);
+    MD5 SourceHash; // MD5 is unconfirmed but appears to track source files.
 } Header <bgcolor = C_HEADER>;
 
 struct FtexMipmapDef
@@ -81,4 +88,4 @@ struct FtexMipmapDef
     byte Index;
     byte FileNumber;
     ushort ChunkCount;
-} MipmapDefs[Header.MipmapCount] <bgcolor = C_ROOT>;
+} MipmapDefs[Header.MipmapCount * ((Header.FeatureFlags & FTEX_FEATURE_FLAGS_CUBE) ? 6 : 1)] <bgcolor = C_ROOT>;
